@@ -1,0 +1,39 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["prm_data_directory", "qry_customer_order_stats", "md_customer", "md_geography", "md_product", "md_promotion", "txn_sales_order", "txn_sales_order_line", "txn_payment", "txn_shipment", "txn_return", "txn_review", "txn_inventory_snapshot", "txn_web_traffic_daily", "stg_sales_daily"]
+
+ref table _measures
+ref table dim_date
+ref table md_customer
+ref table md_geography
+ref table md_product
+ref table md_promotion
+ref table md_order_status
+ref table md_channel
+ref table md_payment_method
+ref table md_return_reason
+ref table txn_sales_order
+ref table txn_sales_order_line
+ref table txn_payment
+ref table txn_shipment
+ref table txn_return
+ref table txn_review
+ref table txn_inventory_snapshot
+ref table txn_web_traffic_daily
+ref table stg_sales_daily
+ref table qa_reconciliation
+ref table qa_metric_dictionary
+
+ref cultureInfo en-US
+

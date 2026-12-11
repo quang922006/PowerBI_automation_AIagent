@@ -1,0 +1,50 @@
+table txn_payment
+	lineageTag: c99f74b8-3997-4333-918f-0feaa1189639
+
+	column sales_order_id
+		dataType: int64
+		lineageTag: 3d36946e-9588-48e7-8dcb-7936b82a5616
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method_id
+		dataType: string
+		lineageTag: 487c38c7-ffe2-437a-9040-75e2619c9e9a
+		summarizeBy: none
+		sourceColumn: payment_method_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e1013c3a-37be-47fc-998e-d79e04a32b01
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_installments
+		dataType: int64
+		lineageTag: b2fd5c94-12ba-49dc-9ccb-14fba08ac92c
+		summarizeBy: sum
+		sourceColumn: payment_installments
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_payment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "payments.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "payment_method", "payment_value", "installments"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"order_id", Int64.Type}, {"payment_method", type text}, {"payment_value", type number}, {"installments", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}, {"payment_method", "payment_method_id"}, {"installments", "payment_installments"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

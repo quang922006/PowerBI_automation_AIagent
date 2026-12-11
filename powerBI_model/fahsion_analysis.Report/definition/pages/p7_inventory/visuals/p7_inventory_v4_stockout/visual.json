@@ -1,0 +1,163 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p7_inventory_v4_stockout",
+  "position": {
+    "x": 1052,
+    "y": 672,
+    "z": 1090,
+    "height": 392,
+    "width": 852,
+    "tabOrder": 1090
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_sku_label"
+                }
+              },
+              "queryRef": "md_product.product_sku_label",
+              "nativeQueryRef": "product_sku_label",
+              "displayName": "SKU"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_category"
+                }
+              },
+              "queryRef": "md_product.product_category",
+              "nativeQueryRef": "product_category",
+              "displayName": "Danh mục"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M51 Total Stockout Days"
+                }
+              },
+              "queryRef": "_measures.M51 Total Stockout Days",
+              "nativeQueryRef": "M51 Total Stockout Days",
+              "displayName": "Ngày hết hàng"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M54 Avg Fill Rate"
+                }
+              },
+              "queryRef": "_measures.M54 Avg Fill Rate",
+              "nativeQueryRef": "M54 Avg Fill Rate",
+              "displayName": "Fill Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M52 Avg Sell-Through Rate"
+                }
+              },
+              "queryRef": "_measures.M52 Avg Sell-Through Rate",
+              "nativeQueryRef": "M52 Avg Sell-Through Rate",
+              "displayName": "Sell-Through"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_measures"
+                  }
+                },
+                "Property": "M51 Total Stockout Days"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'SKU có tổng ngày hết hàng cao nhất'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

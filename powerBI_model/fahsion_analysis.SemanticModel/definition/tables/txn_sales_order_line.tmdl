@@ -1,0 +1,106 @@
+table txn_sales_order_line
+	lineageTag: 96fb8ae4-3814-4bea-87f4-37800cb32e30
+
+	column sales_order_line_id
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 194ba3f2-1d44-45b5-a38f-1bc0b8410e58
+		summarizeBy: none
+		sourceColumn: sales_order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_id
+		dataType: int64
+		lineageTag: 2c2db458-3b85-414b-a474-32fa3806c0e7
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		lineageTag: 64e7ee57-61dd-499b-81de-538d34e1bc10
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3b7ade07-ed64-4500-ab83-2783a597381b
+		summarizeBy: sum
+		sourceColumn: sales_order_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: babd5066-da11-4e73-8370-e1f28bad9e9b
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_line_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 06d02995-aa0f-4176-8a81-cbdeffcd6aeb
+		summarizeBy: sum
+		sourceColumn: discount_line_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_id
+		dataType: string
+		lineageTag: 044d3419-84c2-412f-a27a-2d1640642eb9
+		summarizeBy: none
+		sourceColumn: promotion_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column secondary_promotion_id
+		dataType: string
+		lineageTag: cef93e4c-5666-4b3c-bd34-1c5f07e01335
+		summarizeBy: none
+		sourceColumn: secondary_promotion_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_applied_flag
+		dataType: boolean
+		lineageTag: d3d9e6b9-48da-4ad2-b448-3dae810a081e
+		summarizeBy: none
+		sourceColumn: promotion_applied_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_stack_type
+		dataType: string
+		lineageTag: 148d3b0a-82c7-4033-9ce8-83d58c6bc074
+		summarizeBy: none
+		sourceColumn: promo_stack_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_sales_order_line = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "order_items.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "product_id", "quantity", "unit_price", "discount_amount", "promo_id", "promo_id_2"}),
+				    BlankToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"promo_id", "promo_id_2"}),
+				    Typed = Table.TransformColumnTypes(BlankToNull, {{"order_id", Int64.Type}, {"product_id", Int64.Type}, {"quantity", Int64.Type}, {"unit_price", type number}, {"discount_amount", type number}, {"promo_id", type text}, {"promo_id_2", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}, {"quantity", "sales_order_quantity"}, {"discount_amount", "discount_line_amount"}, {"promo_id", "promotion_id"}, {"promo_id_2", "secondary_promotion_id"}}),
+				    Indexed = Table.AddIndexColumn(Renamed, "sales_order_line_id", 1, 1, Int64.Type),
+				    WithPromoFlag = Table.AddColumn(Indexed, "promotion_applied_flag", each [promotion_id] <> null, type logical),
+				    WithStack = Table.AddColumn(WithPromoFlag, "promo_stack_type", each if [promotion_id] = null then "0. Không KM" else if [secondary_promotion_id] = null then "1. 1 KM" else "2. Xếp chồng 2 KM", type text)
+				in
+				    WithStack
+
+	annotation PBI_ResultType = Table
+

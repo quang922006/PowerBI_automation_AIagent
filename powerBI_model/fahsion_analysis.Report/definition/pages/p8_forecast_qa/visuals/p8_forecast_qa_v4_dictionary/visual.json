@@ -1,0 +1,208 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p8_forecast_qa_v4_dictionary",
+  "position": {
+    "x": 1232,
+    "y": 651,
+    "z": 1090,
+    "height": 413,
+    "width": 672,
+    "tabOrder": 1090
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_metric_dictionary"
+                    }
+                  },
+                  "Property": "metric_code"
+                }
+              },
+              "queryRef": "qa_metric_dictionary.metric_code",
+              "nativeQueryRef": "metric_code",
+              "displayName": "Mã"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_metric_dictionary"
+                    }
+                  },
+                  "Property": "metric_name"
+                }
+              },
+              "queryRef": "qa_metric_dictionary.metric_name",
+              "nativeQueryRef": "metric_name",
+              "displayName": "Chỉ số"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_metric_dictionary"
+                    }
+                  },
+                  "Property": "metric_definition"
+                }
+              },
+              "queryRef": "qa_metric_dictionary.metric_definition",
+              "nativeQueryRef": "metric_definition",
+              "displayName": "Định nghĩa"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_metric_dictionary"
+                    }
+                  },
+                  "Property": "metric_benchmark"
+                }
+              },
+              "queryRef": "qa_metric_dictionary.metric_benchmark",
+              "nativeQueryRef": "metric_benchmark",
+              "displayName": "Benchmark"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "qa_metric_dictionary"
+                  }
+                },
+                "Property": "metric_code"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Từ điển chỉ số & quy tắc nghiệp vụ'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "8c15433be31b3413664e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_metric_dictionary"
+              }
+            },
+            "Property": "metric_code"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "70df2700b8314d4ed852",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_metric_dictionary"
+              }
+            },
+            "Property": "metric_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "baab6dc345a640c0e210",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_metric_dictionary"
+              }
+            },
+            "Property": "metric_definition"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "5e033e05917ced7c7ed7",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_metric_dictionary"
+              }
+            },
+            "Property": "metric_benchmark"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

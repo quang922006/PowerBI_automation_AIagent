@@ -1,0 +1,74 @@
+table qa_metric_dictionary
+	lineageTag: 26573720-1569-4fc8-aca8-52cf6b830bf5
+
+	column metric_code
+		dataType: string
+		lineageTag: 54831ebc-cd62-4872-9f5e-04333cc41162
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metric_code]
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_name
+		dataType: string
+		lineageTag: 575411b3-1716-4255-80c6-6de5ad01f70d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metric_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_definition
+		dataType: string
+		lineageTag: 074294a9-d441-497c-b68c-e27ae1510715
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metric_definition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_benchmark
+		dataType: string
+		lineageTag: 9f32e490-8b7f-4c1d-b673-f8c7121de4da
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [metric_benchmark]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition qa_metric_dictionary = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "metric_code", STRING, "metric_name", STRING, "metric_definition", STRING, "metric_benchmark", STRING,
+				    {
+				        {"M01", "Gross Sales", "Σ quantity × unit_price (mọi trạng thái)", "16,430,476,585.53"},
+				        {"M02", "Discount Amount", "Σ discount_amount", "749,607,320.10"},
+				        {"M03", "Net Sales", "M01 − M02 = Σ payments", "15,680,869,265.43"},
+				        {"M04", "Net Revenue (CHUẨN)", "Net Sales đơn hợp lệ (delivered/shipped/returned) − Refund", "13,210,795,006.44"},
+				        {"M05", "COGS (CHUẨN)", "Σ quantity × product cost, đơn hợp lệ", "12,392,176,655.41"},
+				        {"M06", "Gross Profit", "M04 − M05", "818,618,351.03"},
+				        {"M07", "Gross Margin %", "M06 / M04", "6.20%"},
+				        {"M10", "Total Orders", "Distinct order_id trên bảng line (mọi trạng thái)", "646,945"},
+				        {"M12", "AOV", "M04 / Eligible Orders", ""},
+				        {"M14", "Cancellation Rate %", "Đơn cancelled / tổng đơn", "9.19%"},
+				        {"M15", "Order Return Rate %", "Đơn returned / (delivered + returned)", "6.54%"},
+				        {"M15b", "Returned Order Share %", "Đơn returned / tổng đơn", "5.59%"},
+				        {"M20", "Discount Rate %", "M02 / M01", "4.56%"},
+				        {"M21", "Promo Line Share %", "Dòng có promo_id / tổng dòng", "38.66%"},
+				        {"M22", "Price Realization %", "M01 / Σ quantity × giá niêm yết", "92.86%"},
+				        {"M24", "Refund Amount", "Σ refund_amount", "510,598,506.55"},
+				        {"M26", "Avg Preparation Time", "ship_date − order_date (ngày)", "1.50"},
+				        {"M27", "Avg Transit Time", "delivery_date − ship_date (ngày)", "4.50"},
+				        {"M28", "On-Time SLA %", "Prep + Transit <= 5 ngày", "41.72%"},
+				        {"M32", "Repeat Purchase Rate %", "Khách >= 2 đơn / khách có đơn", "75.23%"},
+				        {"M33", "Avg Orders per Customer", "Tổng đơn / khách có đơn", "7.17"},
+				        {"M40", "Average Rating", "AVERAGE(rating)", "3.94"},
+				        {"M41", "Low Rating Share %", "Rating <= 2 / tổng review", "13.1%"},
+				        {"M53", "Median Cover Days", "MEDIAN(days_of_supply), không lọc", "240"},
+				        {"M61", "Web Conversion Rate %", "Đơn / Sessions (từ 2013)", "1.13% → 0.33%"},
+				        {"M70", "Actual vs Forecast", "sales.csv + file dự báo 548 ngày (đang chờ)", "PENDING"}
+				    }
+				)
+

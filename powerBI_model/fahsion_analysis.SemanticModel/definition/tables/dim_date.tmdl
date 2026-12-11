@@ -1,0 +1,109 @@
+table dim_date
+	lineageTag: e69913c0-6bc6-44a8-a39e-0bc3d6279392
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 4f652de1-5b97-4b6a-86c8-925ae128cd3b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: cf045c3b-d2ba-414f-afc7-65afabde8375
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 042d2046-ed3a-4867-8fb5-3bf255ccb906
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter No'
+		dataType: int64
+		isHidden
+		lineageTag: 71d544a9-42e9-4e5a-9a89-5ea83239c868
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		lineageTag: b24d758a-a50c-4725-ae01-63d322bbdaf1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: bbc6a1a7-b565-48f2-ad1d-3edc7282fd58
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 587816ee-8b31-4436-b558-51fdffd5e267
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: 'Year Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month No'
+		dataType: int64
+		isHidden
+		lineageTag: f71279f8-5a8f-4858-9980-51f9f5766bb5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 117b3895-0fb0-4f4c-88e3-f6d966a1b54b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    SELECTCOLUMNS(CALENDAR(DATE(2012, 1, 1), DATE(2024, 12, 31)), "date", [Date]),
+				    "Year", YEAR([date]),
+				    "Quarter", "Q" & QUARTER([date]),
+				    "Quarter No", QUARTER([date]),
+				    "Month No", MONTH([date]),
+				    "Month Name", FORMAT([date], "MMM"),
+				    "Year Month", FORMAT([date], "YYYY-MM"),
+				    "Year Month No", YEAR([date]) * 100 + MONTH([date]),
+				    "Month Start", DATE(YEAR([date]), MONTH([date]), 1)
+				)
+

@@ -1,0 +1,189 @@
+table md_product
+	lineageTag: 2c008b16-89c9-4e68-9255-746c73a5f2b8
+
+	column product_id
+		dataType: int64
+		isKey
+		lineageTag: b69c37a1-e972-4cd2-910b-bbd9467f7589
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 263fb243-86b8-422b-a6bf-46f65014ac97
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sku_label
+		dataType: string
+		lineageTag: eee39795-b0f1-4470-b752-022996de1dae
+		summarizeBy: none
+		sourceColumn: product_sku_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: d922ffec-8eca-498b-b3a2-db4dd19de9f4
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_segment
+		dataType: string
+		lineageTag: 67524255-918e-4a60-bf2f-33537ff9d23b
+		summarizeBy: none
+		sourceColumn: product_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_size
+		dataType: string
+		lineageTag: fb2bdd34-6bef-4ede-a96f-f851cc306baf
+		summarizeBy: none
+		sourceColumn: product_size
+		sortByColumn: product_size_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_size_sort
+		dataType: int64
+		isHidden
+		lineageTag: ea49c7c8-0883-4a3e-9f09-2d4a930cd78e
+		summarizeBy: none
+		sourceColumn: product_size_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_color
+		dataType: string
+		lineageTag: 998a7b33-f586-49cb-88bd-7c0cd205fef9
+		summarizeBy: none
+		sourceColumn: product_color
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 125c36cf-fdfd-41d8-8b27-f1e65f9719c5
+		summarizeBy: none
+		sourceColumn: product_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_unit_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4d1eb0b2-c7ae-4260-8f49-54e45ead0caa
+		summarizeBy: none
+		sourceColumn: product_unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_lifetime_net_revenue =
+			VAR _Lines = FILTER(RELATEDTABLE('txn_sales_order_line'), RELATED('txn_sales_order'[revenue_eligible_flag]))
+			RETURN
+			    SUMX(_Lines, 'txn_sales_order_line'[sales_order_quantity] * 'txn_sales_order_line'[unit_price] - 'txn_sales_order_line'[discount_line_amount])
+			        - SUMX(RELATEDTABLE('txn_return'), 'txn_return'[return_refund_amount])
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c29ffe81-d2a2-401a-b805-9b2718c5a344
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_lifetime_gross_profit =
+			VAR _Lines = FILTER(RELATEDTABLE('txn_sales_order_line'), RELATED('txn_sales_order'[revenue_eligible_flag]))
+			RETURN
+			    'md_product'[product_lifetime_net_revenue]
+			        - SUMX(_Lines, 'txn_sales_order_line'[sales_order_quantity]) * 'md_product'[product_unit_cost]
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: b970bdbb-b8c9-46f2-ac98-e20432eb9420
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_revenue_rank =
+			-- Unique rank (ties broken by product_id) among SKUs that have eligible sales; never-sold SKUs stay blank
+			VAR _Rev = 'md_product'[product_lifetime_net_revenue]
+			VAR _Id = 'md_product'[product_id]
+			RETURN
+			    IF(
+			        'md_product'[product_has_eligible_sales],
+			        COUNTROWS(
+			            FILTER(
+			                ALL('md_product'),
+			                'md_product'[product_has_eligible_sales]
+			                    && ('md_product'[product_lifetime_net_revenue] > _Rev
+			                        || ('md_product'[product_lifetime_net_revenue] = _Rev && 'md_product'[product_id] < _Id))
+			            )
+			        ) + 1
+			    )
+		dataType: int64
+		isHidden
+		lineageTag: 0b8afc01-f044-4190-8820-ba717e63c30f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_gp_rank_desc = RANKX(ALL('md_product'), 'md_product'[product_lifetime_gross_profit], , DESC, Skip)
+		dataType: int64
+		isHidden
+		lineageTag: 6e118015-8ec2-4266-952b-42bf675444d9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_gp_rank_asc = RANKX(ALL('md_product'), 'md_product'[product_lifetime_gross_profit], , ASC, Skip)
+		dataType: int64
+		isHidden
+		lineageTag: 84e7f702-55e6-4c99-9271-b3148e87053f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_pareto_bucket =
+			-- 5% buckets (5 -> 100) of the SKUs that were actually sold
+			VAR _SoldSkus = COUNTROWS(FILTER(ALL('md_product'), 'md_product'[product_has_eligible_sales]))
+			RETURN
+			    IF(NOT ISBLANK('md_product'[product_revenue_rank]), INT(ROUNDUP(DIVIDE('md_product'[product_revenue_rank] * 20, _SoldSkus), 0) * 5))
+		dataType: int64
+		formatString: 0
+		lineageTag: 9eeb5bc3-3a44-4bb9-b39f-4e035ab5aee9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_has_eligible_sales = NOT ISEMPTY(FILTER(RELATEDTABLE('txn_sales_order_line'), RELATED('txn_sales_order'[revenue_eligible_flag])))
+		dataType: boolean
+		isHidden
+		lineageTag: 4c23f3d8-dea4-46ab-879f-143c238848c2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "products.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"product_id", "product_name", "category", "segment", "size", "color", "price", "cogs"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"product_id", Int64.Type}, {"product_name", type text}, {"category", type text}, {"segment", type text}, {"size", type text}, {"color", type text}, {"price", type number}, {"cogs", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"category", "product_category"}, {"segment", "product_segment"}, {"size", "product_size"}, {"color", "product_color"}, {"price", "product_unit_price"}, {"cogs", "product_unit_cost"}}),
+				    WithSizeSort = Table.AddColumn(Renamed, "product_size_sort", each List.PositionOf({"S", "M", "L", "XL"}, [product_size]) + 1, Int64.Type),
+				    WithLabel = Table.AddColumn(WithSizeSort, "product_sku_label", each "#" & Text.From([product_id]) & " " & [product_name] & " (" & [product_size] & ", " & [product_color] & ")", type text)
+				in
+				    WithLabel
+
+	annotation PBI_ResultType = Table
+

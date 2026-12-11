@@ -1,0 +1,79 @@
+table txn_web_traffic_daily
+	lineageTag: c3bada75-af66-4523-863f-02843eb90d9b
+
+	column web_traffic_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c504a1d6-c565-4d33-9b60-662712bf6547
+		summarizeBy: none
+		sourceColumn: web_traffic_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_sessions
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5222315b-ee93-4cde-a669-1007154e45fc
+		summarizeBy: sum
+		sourceColumn: web_sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_unique_visitors
+		dataType: int64
+		formatString: #,0
+		lineageTag: e4be67a3-0390-49c4-b430-ae4db6928719
+		summarizeBy: sum
+		sourceColumn: web_unique_visitors
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_page_views
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8137a020-be4d-4217-abd8-a85d52a49172
+		summarizeBy: sum
+		sourceColumn: web_page_views
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_bounce_rate
+		dataType: double
+		isHidden
+		lineageTag: 6a00e9be-eaa5-4227-bb96-eb919360bd74
+		summarizeBy: none
+		sourceColumn: web_bounce_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_avg_session_duration_sec
+		dataType: double
+		lineageTag: 384a8f81-a0a9-4703-bcb1-62f1d1f546a6
+		summarizeBy: average
+		sourceColumn: web_avg_session_duration_sec
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_traffic_source_id
+		dataType: string
+		isHidden
+		lineageTag: 6b6d4d5d-d5a7-4287-97ee-33bfcee8f26b
+		summarizeBy: none
+		sourceColumn: web_traffic_source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_web_traffic_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "web_traffic.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "sessions", "unique_visitors", "page_views", "bounce_rate", "avg_session_duration_sec", "traffic_source"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date", type date}, {"sessions", Int64.Type}, {"unique_visitors", Int64.Type}, {"page_views", Int64.Type}, {"bounce_rate", type number}, {"avg_session_duration_sec", type number}, {"traffic_source", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"date", "web_traffic_date"}, {"sessions", "web_sessions"}, {"unique_visitors", "web_unique_visitors"}, {"page_views", "web_page_views"}, {"bounce_rate", "web_bounce_rate"}, {"avg_session_duration_sec", "web_avg_session_duration_sec"}, {"traffic_source", "web_traffic_source_id"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "fahsion_analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5f42d360-a321-49e6-b893-21107a29fca1"
+  }
+}

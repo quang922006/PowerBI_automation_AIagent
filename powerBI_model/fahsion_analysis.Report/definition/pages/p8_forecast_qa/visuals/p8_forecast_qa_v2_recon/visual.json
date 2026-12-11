@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p8_forecast_qa_v2_recon",
+  "position": {
+    "x": 215.92705167173253,
+    "y": 650.69908814589667,
+    "z": 1080,
+    "height": 412.88753799392094,
+    "width": 999.39209726443767,
+    "tabOrder": 1080
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_reconciliation"
+                    }
+                  },
+                  "Property": "check_order"
+                }
+              },
+              "queryRef": "qa_reconciliation.check_order",
+              "nativeQueryRef": "check_order",
+              "displayName": "#"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_reconciliation"
+                    }
+                  },
+                  "Property": "check_name"
+                }
+              },
+              "queryRef": "qa_reconciliation.check_name",
+              "nativeQueryRef": "check_name",
+              "displayName": "Phép đối soát"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_reconciliation"
+                    }
+                  },
+                  "Property": "model_value"
+                }
+              },
+              "queryRef": "qa_reconciliation.model_value",
+              "nativeQueryRef": "model_value",
+              "displayName": "Giá trị Model"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_reconciliation"
+                    }
+                  },
+                  "Property": "source_value"
+                }
+              },
+              "queryRef": "qa_reconciliation.source_value",
+              "nativeQueryRef": "source_value",
+              "displayName": "Giá trị Nguồn"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qa_reconciliation"
+                    }
+                  },
+                  "Property": "difference"
+                }
+              },
+              "queryRef": "qa_reconciliation.difference",
+              "nativeQueryRef": "difference",
+              "displayName": "Chênh lệch"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "qa_reconciliation"
+                  }
+                },
+                "Property": "check_order"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bảng đối soát tự động (toàn kỳ) — Chênh lệch phải = 0.00'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "891fd2f1a309261d0976",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_reconciliation"
+              }
+            },
+            "Property": "check_order"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c25079524928c0a38b77",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_reconciliation"
+              }
+            },
+            "Property": "check_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "100fe78b9bc6d14ba0a8",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_reconciliation"
+              }
+            },
+            "Property": "model_value"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "28a98618b3e214556c21",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_reconciliation"
+              }
+            },
+            "Property": "source_value"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "139689e700c6aad9128a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "qa_reconciliation"
+              }
+            },
+            "Property": "difference"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

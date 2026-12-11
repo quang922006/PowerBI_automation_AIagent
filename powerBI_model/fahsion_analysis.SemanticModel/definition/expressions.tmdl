@@ -1,0 +1,18 @@
+expression prm_data_directory = "E:\Projects\PowerBimain_automation\Data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 0eee65b3-4d27-415c-92b8-462fa009fd4f
+
+	annotation PBI_ResultType = Text
+
+expression qry_customer_order_stats =
+		let
+		    Source = Csv.Document(File.Contents(prm_data_directory & "orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Selected = Table.SelectColumns(Promoted, {"order_date", "customer_id"}),
+		    Typed = Table.TransformColumnTypes(Selected, {{"order_date", type date}, {"customer_id", Int64.Type}}, "en-US"),
+		    Grouped = Table.Group(Typed, {"customer_id"}, {{"customer_first_order_date", each List.Min([order_date]), type date}, {"customer_order_count", each Table.RowCount(_), Int64.Type}})
+		in
+		    Grouped
+	lineageTag: 11f1a85c-d890-4a7c-9983-eb5d7bbe179a
+
+	annotation PBI_ResultType = Table
+

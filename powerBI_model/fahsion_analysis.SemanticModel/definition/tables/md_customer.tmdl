@@ -1,0 +1,119 @@
+table md_customer
+	lineageTag: 2d312cc8-fbcc-454b-8fb9-353241338e82
+
+	column customer_id
+		dataType: int64
+		isKey
+		lineageTag: 8eddd93a-9a2e-42f1-a42c-77613b2f0dc0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_zip_id
+		dataType: string
+		lineageTag: 44c44d33-8704-4d43-9449-74ae9b809d49
+		summarizeBy: none
+		sourceColumn: geography_zip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_signup_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7f3ec43e-9fae-4efb-8fce-69dff4c2b10b
+		summarizeBy: none
+		sourceColumn: customer_signup_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_gender
+		dataType: string
+		lineageTag: c9de23ed-8f10-44ae-9bd3-f6f289d43cdd
+		summarizeBy: none
+		sourceColumn: customer_gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_age_group
+		dataType: string
+		lineageTag: 65f97062-adfe-49b7-a81a-88173d30267c
+		summarizeBy: none
+		sourceColumn: customer_age_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_channel_id
+		dataType: string
+		lineageTag: 2178f5ed-0761-44f4-9089-7233f7b9e0e7
+		summarizeBy: none
+		sourceColumn: acquisition_channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_first_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9f2efb87-1d5a-49b6-a3fb-521a04c87ac6
+		summarizeBy: none
+		sourceColumn: customer_first_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_order_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: b0841e64-ba1c-40b0-bf6a-576ee3055ca8
+		summarizeBy: sum
+		sourceColumn: customer_order_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_cohort_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8359a577-2db1-485b-8f40-beeb72aeccdf
+		summarizeBy: none
+		sourceColumn: customer_cohort_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_order_bucket
+		dataType: string
+		lineageTag: 5c07e33c-2f08-4a1e-bee5-b8bece267641
+		summarizeBy: none
+		sourceColumn: customer_order_bucket
+		sortByColumn: customer_order_bucket_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_order_bucket_sort
+		dataType: int64
+		isHidden
+		lineageTag: c4e5432b-9923-4242-ac92-90af7b6f1e2b
+		summarizeBy: none
+		sourceColumn: customer_order_bucket_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"customer_id", "zip", "signup_date", "gender", "age_group", "acquisition_channel"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_id", Int64.Type}, {"zip", type text}, {"signup_date", type date}, {"gender", type text}, {"age_group", type text}, {"acquisition_channel", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"zip", "geography_zip_id"}, {"signup_date", "customer_signup_date"}, {"gender", "customer_gender"}, {"age_group", "customer_age_group"}, {"acquisition_channel", "acquisition_channel_id"}}),
+				    Joined = Table.NestedJoin(Renamed, {"customer_id"}, qry_customer_order_stats, {"customer_id"}, "stats", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "stats", {"customer_first_order_date", "customer_order_count"}),
+				    ZeroFill = Table.ReplaceValue(Expanded, null, 0, Replacer.ReplaceValue, {"customer_order_count"}),
+				    WithCohort = Table.AddColumn(ZeroFill, "customer_cohort_year", each if [customer_first_order_date] = null then null else Date.Year([customer_first_order_date]), Int64.Type),
+				    WithBucketSort = Table.AddColumn(WithCohort, "customer_order_bucket_sort", each let n = [customer_order_count] in if n = 0 then 0 else if n = 1 then 1 else if n = 2 then 2 else if n <= 5 then 3 else if n <= 10 then 4 else if n <= 20 then 5 else 6, Int64.Type),
+				    WithBucket = Table.AddColumn(WithBucketSort, "customer_order_bucket", each {"0 đơn", "1 đơn", "2 đơn", "3-5 đơn", "6-10 đơn", "11-20 đơn", "21+ đơn"}{[customer_order_bucket_sort]}, type text),
+				    Typed2 = Table.TransformColumnTypes(WithBucket, {{"customer_first_order_date", type date}, {"customer_order_count", Int64.Type}})
+				in
+				    Typed2
+
+	annotation PBI_ResultType = Table
+

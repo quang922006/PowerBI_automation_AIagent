@@ -1,0 +1,36 @@
+table md_payment_method
+	lineageTag: c2c296d2-e113-4791-a790-798c27691326
+
+	column payment_method_id
+		dataType: string
+		isKey
+		lineageTag: ac706c42-fbe7-4b19-b8f3-24915ac5d929
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [payment_method_id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method_name
+		dataType: string
+		lineageTag: 17508bcd-e16d-47ed-8df7-bee4c6115890
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [payment_method_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_payment_method = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "payment_method_id", STRING, "payment_method_name", STRING,
+				    {
+				        {"credit_card", "Thẻ tín dụng"},
+				        {"paypal", "PayPal"},
+				        {"cod", "COD"},
+				        {"apple_pay", "Apple Pay"},
+				        {"bank_transfer", "Chuyển khoản"}
+				    }
+				)
+

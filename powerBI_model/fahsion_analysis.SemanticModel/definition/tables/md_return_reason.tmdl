@@ -1,0 +1,36 @@
+table md_return_reason
+	lineageTag: 2b7b8fdc-5acd-4635-886e-a41845942e3b
+
+	column return_reason_id
+		dataType: string
+		isKey
+		lineageTag: 1e6a15a5-3e16-4297-834d-52d23b189535
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [return_reason_id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_reason_name
+		dataType: string
+		lineageTag: 8881ecca-6a91-40c2-9ec6-c3231259bf25
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [return_reason_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_return_reason = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "return_reason_id", STRING, "return_reason_name", STRING,
+				    {
+				        {"wrong_size", "Sai kích cỡ (wrong_size)"},
+				        {"defective", "Lỗi sản phẩm (defective)"},
+				        {"not_as_described", "Không như mô tả (not_as_described)"},
+				        {"changed_mind", "Đổi ý (changed_mind)"},
+				        {"late_delivery", "Giao trễ (late_delivery)"}
+				    }
+				)
+

@@ -1,0 +1,75 @@
+table txn_shipment
+	lineageTag: 8d9431bb-9bae-402a-807a-3e47c9c33f20
+
+	column sales_order_id
+		dataType: int64
+		lineageTag: 209b8ef0-4ed4-461e-8556-78369b10be3e
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6f77881b-582f-4881-9e7d-090c5795305a
+		summarizeBy: none
+		sourceColumn: ship_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 517de907-124d-489b-a219-ba4c47fab2ea
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_fee
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b63d553c-7eeb-4968-b7f1-5bf7c9f861e6
+		summarizeBy: sum
+		sourceColumn: shipping_fee
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_order_date = RELATED('txn_sales_order'[sales_order_date])
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: a46e5518-7651-4803-9ffb-8e2cd34932c7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_preparation_days = DATEDIFF('txn_shipment'[shipment_order_date], 'txn_shipment'[ship_date], DAY)
+		dataType: int64
+		lineageTag: 5a016064-cda7-452e-b246-f35091d06162
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_transit_days = DATEDIFF('txn_shipment'[ship_date], 'txn_shipment'[delivery_date], DAY)
+		dataType: int64
+		lineageTag: 976cffcf-4f5f-49a1-95c1-50eea8bb1b58
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_shipment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "shipments.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "ship_date", "delivery_date", "shipping_fee"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"order_id", Int64.Type}, {"ship_date", type date}, {"delivery_date", type date}, {"shipping_fee", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

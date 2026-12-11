@@ -1,0 +1,77 @@
+table txn_return
+	lineageTag: d0854b7e-f180-4091-a776-cca151f37f66
+
+	column return_id
+		dataType: string
+		isKey
+		lineageTag: 8f0ef343-9647-4a3a-a027-165f2a0a8b63
+		summarizeBy: none
+		sourceColumn: return_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_id
+		dataType: int64
+		lineageTag: 9ee2266a-c517-4ff3-b3e2-7308ff6f1b6c
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		lineageTag: ecbceb03-8e66-46ba-904b-336fd3c9b397
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 843979e1-580b-41ec-b695-8cda6192d339
+		summarizeBy: none
+		sourceColumn: return_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_reason_id
+		dataType: string
+		lineageTag: 009740c2-d4ba-4ddc-8bf6-37cfc2774970
+		summarizeBy: none
+		sourceColumn: return_reason_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 56376a25-1eae-4121-8b23-da3c54df7142
+		summarizeBy: sum
+		sourceColumn: return_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_refund_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 88d17853-4932-4690-a363-a102160a896f
+		summarizeBy: sum
+		sourceColumn: return_refund_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_return = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "returns.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"return_id", "order_id", "product_id", "return_date", "return_reason", "return_quantity", "refund_amount"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"return_id", type text}, {"order_id", Int64.Type}, {"product_id", Int64.Type}, {"return_date", type date}, {"return_reason", type text}, {"return_quantity", Int64.Type}, {"refund_amount", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}, {"return_reason", "return_reason_id"}, {"refund_amount", "return_refund_amount"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

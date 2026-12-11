@@ -1,0 +1,57 @@
+table md_order_status
+	lineageTag: b299dbc9-495d-4083-b800-d172ec620f68
+
+	column order_status
+		dataType: string
+		isKey
+		lineageTag: 3193304c-7041-4437-83b1-ca8b093e46a5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [order_status]
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_group
+		dataType: string
+		lineageTag: 27d39f92-9d85-4594-863b-0d7d689cf724
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [status_group]
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_eligible_flag
+		dataType: boolean
+		lineageTag: 7afdca54-7bd9-4009-bd96-c022b8a6a14b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [revenue_eligible_flag]
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 35e15a78-c561-4ab9-a2ef-4034c8da59a2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [sort_order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_order_status = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "order_status", STRING, "status_group", STRING, "revenue_eligible_flag", BOOLEAN, "sort_order", INTEGER,
+				    {
+				        {"delivered", "Hoàn tất / Đã xuất (Fulfilled)", TRUE, 1},
+				        {"shipped", "Hoàn tất / Đã xuất (Fulfilled)", TRUE, 2},
+				        {"returned", "Hoàn tất / Đã xuất (Fulfilled)", TRUE, 3},
+				        {"paid", "Đang xử lý (In Progress)", FALSE, 4},
+				        {"created", "Đang xử lý (In Progress)", FALSE, 5},
+				        {"cancelled", "Đã hủy (Cancelled)", FALSE, 6}
+				    }
+				)
+

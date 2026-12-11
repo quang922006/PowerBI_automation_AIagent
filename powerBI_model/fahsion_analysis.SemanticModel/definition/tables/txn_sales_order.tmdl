@@ -1,0 +1,111 @@
+table txn_sales_order
+	lineageTag: 39bd83bd-a228-4e52-90e1-ae98bc31e6a6
+
+	column sales_order_id
+		dataType: int64
+		isKey
+		lineageTag: a614cd59-026a-481a-b117-a4f3c58aa3fc
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fce7fa5a-8bab-4f62-a072-36abb9e0a6ef
+		summarizeBy: none
+		sourceColumn: sales_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		lineageTag: 74f0c012-4ad8-458f-bffb-02470a1be9cf
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_zip_id
+		dataType: string
+		lineageTag: 3bf37110-b7fc-4fe8-b873-9757b41cc6b1
+		summarizeBy: none
+		sourceColumn: geography_zip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 620df2b0-9cb9-456e-9b19-009407d33293
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method_id
+		dataType: string
+		lineageTag: 235d2147-c593-46b5-ad4a-2d6d67d2d3f3
+		summarizeBy: none
+		sourceColumn: payment_method_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column device_type
+		dataType: string
+		lineageTag: 8b77ee45-5ca0-47f8-9fc7-50dce8f98c4a
+		summarizeBy: none
+		sourceColumn: device_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_source_id
+		dataType: string
+		lineageTag: a8e7c0ae-a383-4b95-b8d1-0ac37f573a3c
+		summarizeBy: none
+		sourceColumn: sales_order_source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_eligible_flag
+		dataType: boolean
+		lineageTag: 439e2332-054d-4829-9056-106c03009211
+		summarizeBy: none
+		sourceColumn: revenue_eligible_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_type
+		dataType: string
+		lineageTag: b12eb04c-40e9-48fb-92f9-edf198bbb6d0
+		summarizeBy: none
+		sourceColumn: customer_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_missing_flag = 'txn_sales_order'[revenue_eligible_flag] && ISEMPTY(RELATEDTABLE('txn_shipment'))
+		dataType: boolean
+		lineageTag: caf4fc85-a6c7-45a2-834d-afb20739a070
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_sales_order = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "order_date", "customer_id", "zip", "order_status", "payment_method", "device_type", "order_source"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"order_id", Int64.Type}, {"order_date", type date}, {"customer_id", Int64.Type}, {"zip", type text}, {"order_status", type text}, {"payment_method", type text}, {"device_type", type text}, {"order_source", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}, {"order_date", "sales_order_date"}, {"zip", "geography_zip_id"}, {"payment_method", "payment_method_id"}, {"order_source", "sales_order_source_id"}}),
+				    WithEligible = Table.AddColumn(Renamed, "revenue_eligible_flag", each List.Contains({"delivered", "shipped", "returned"}, [order_status]), type logical),
+				    Joined = Table.NestedJoin(WithEligible, {"customer_id"}, qry_customer_order_stats, {"customer_id"}, "stats", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "stats", {"customer_first_order_date"}),
+				    WithType = Table.AddColumn(Expanded, "customer_type", each if [sales_order_date] = [customer_first_order_date] then "New" else "Returning", type text),
+				    Result = Table.RemoveColumns(WithType, {"customer_first_order_date"})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,48 @@
+table md_channel
+	lineageTag: d18bc9f9-ca2c-4362-a90e-b67c6bd2b7be
+
+	column channel_id
+		dataType: string
+		isKey
+		lineageTag: ee6c3f47-e051-4515-9d88-09c96edc6e5d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [channel_id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: 44b9db79-7da6-47f7-85df-4a192dac3b9d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [channel_name]
+		sortByColumn: channel_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_sort
+		dataType: int64
+		isHidden
+		lineageTag: d2114e29-1eb4-4f7f-9eb5-a69c699ee9eb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [channel_sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_channel = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "channel_id", STRING, "channel_name", STRING, "channel_sort", INTEGER,
+				    {
+				        {"organic_search", "Organic Search", 1},
+				        {"paid_search", "Paid Search", 2},
+				        {"social_media", "Social Media", 3},
+				        {"email_campaign", "Email Campaign", 4},
+				        {"referral", "Referral", 5},
+				        {"direct", "Direct", 6}
+				    }
+				)
+

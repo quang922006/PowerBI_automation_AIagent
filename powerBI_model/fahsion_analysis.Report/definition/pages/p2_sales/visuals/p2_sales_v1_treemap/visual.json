@@ -1,0 +1,125 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p2_sales_v1_treemap",
+  "position": {
+    "x": 216,
+    "y": 222,
+    "z": 1060,
+    "height": 413,
+    "width": 560,
+    "tabOrder": 1060
+  },
+  "visual": {
+    "visualType": "treemap",
+    "query": {
+      "queryState": {
+        "Details": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_segment"
+                }
+              },
+              "queryRef": "md_product.product_segment",
+              "nativeQueryRef": "product_segment",
+              "displayName": "Segment"
+            }
+          ]
+        },
+        "Group": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_category"
+                }
+              },
+              "queryRef": "md_product.product_category",
+              "nativeQueryRef": "product_category",
+              "active": true,
+              "displayName": "Danh mục"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M04 Net Revenue"
+                }
+              },
+              "queryRef": "_measures.M04 Net Revenue",
+              "nativeQueryRef": "M04 Net Revenue",
+              "displayName": "Net Revenue"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Net Revenue: Danh mục × Segment'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

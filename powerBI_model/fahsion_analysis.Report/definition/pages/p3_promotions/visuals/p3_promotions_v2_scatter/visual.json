@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p3_promotions_v2_scatter",
+  "position": {
+    "x": 216,
+    "y": 222,
+    "z": 1060,
+    "height": 413,
+    "width": 900,
+    "tabOrder": 1060
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_promotion"
+                    }
+                  },
+                  "Property": "promotion_name"
+                }
+              },
+              "queryRef": "md_promotion.promotion_name",
+              "nativeQueryRef": "promotion_name",
+              "active": true,
+              "displayName": "Chương trình KM"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "H02 Promotion Net Sales (excl. no-promo)"
+                }
+              },
+              "queryRef": "_measures.H02 Promotion Net Sales (excl. no-promo)",
+              "nativeQueryRef": "H02 Promotion Net Sales (excl. no-promo)",
+              "active": true,
+              "displayName": "Net Sales"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "H03 Promotion Gross Margin % (excl. no-promo)"
+                }
+              },
+              "queryRef": "_measures.H03 Promotion Gross Margin % (excl. no-promo)",
+              "nativeQueryRef": "H03 Promotion Gross Margin % (excl. no-promo)",
+              "displayName": "Gross Margin %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hiệu quả 50 chương trình KM: Net Sales (X) vs Gross Margin % (Y)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

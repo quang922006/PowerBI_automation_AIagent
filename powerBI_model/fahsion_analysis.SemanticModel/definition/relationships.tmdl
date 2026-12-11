@@ -1,0 +1,105 @@
+relationship a75120dd-580c-4d09-9a0e-5861514bd4b4
+	fromColumn: txn_sales_order.sales_order_date
+	toColumn: dim_date.date
+
+relationship 00f2e642-2d42-4481-9fd7-2ec7787888e9
+	fromColumn: txn_sales_order.customer_id
+	toColumn: md_customer.customer_id
+
+relationship 99cd25ed-8c6b-4339-a5d5-82e51e790393
+	fromColumn: txn_sales_order.geography_zip_id
+	toColumn: md_geography.geography_zip_id
+
+relationship e37bd633-21e0-4823-a34e-d5a2710ee08d
+	fromColumn: txn_sales_order.order_status
+	toColumn: md_order_status.order_status
+
+relationship 34663f78-4f82-4b6a-b9a9-44adfffa2a9f
+	fromColumn: txn_sales_order.sales_order_source_id
+	toColumn: md_channel.channel_id
+
+relationship a069b5b5-3ce9-4da6-8f17-561a7f5a7e70
+	fromColumn: txn_sales_order.payment_method_id
+	toColumn: md_payment_method.payment_method_id
+
+relationship 54cb7725-9343-4c3e-923a-6a78101ee3b4
+	fromColumn: txn_sales_order_line.sales_order_id
+	toColumn: txn_sales_order.sales_order_id
+
+relationship 0e4e72f7-f5dc-43da-96d6-e86db187cf76
+	fromColumn: txn_sales_order_line.product_id
+	toColumn: md_product.product_id
+
+relationship d133af89-19d0-48d2-bb9d-7594aac97b23
+	fromColumn: txn_sales_order_line.promotion_id
+	toColumn: md_promotion.promotion_id
+
+relationship 214ee1ef-59ac-4228-ab26-b4e9d2e647da
+	isActive: false
+	fromColumn: txn_sales_order_line.secondary_promotion_id
+	toColumn: md_promotion.promotion_id
+
+relationship da2547b0-ed68-4ea8-922a-0f2387850923
+	fromColumn: txn_payment.sales_order_id
+	toColumn: txn_sales_order.sales_order_id
+
+relationship 5df8f321-8f13-43a5-bd87-bcd26862f4ff
+	fromColumn: txn_shipment.sales_order_id
+	toColumn: txn_sales_order.sales_order_id
+
+relationship 19b0f1de-46cc-4eca-94f4-bee7c9a3e9b0
+	isActive: false
+	fromColumn: txn_shipment.ship_date
+	toColumn: dim_date.date
+
+relationship fc8af456-3cd8-4209-836f-7f90bba8bad9
+	isActive: false
+	fromColumn: txn_shipment.delivery_date
+	toColumn: dim_date.date
+
+relationship 0a6f6093-e3bc-4ce5-826f-d95d2feaa238
+	fromColumn: txn_return.sales_order_id
+	toColumn: txn_sales_order.sales_order_id
+
+relationship d23b3552-0787-4662-a9cc-9362f33e5ddb
+	fromColumn: txn_return.product_id
+	toColumn: md_product.product_id
+
+relationship 9936e340-e189-470b-92fe-627079a22f9c
+	fromColumn: txn_return.return_reason_id
+	toColumn: md_return_reason.return_reason_id
+
+relationship 66811f3c-1523-479e-85b7-92cf934af528
+	isActive: false
+	fromColumn: txn_return.return_date
+	toColumn: dim_date.date
+
+relationship d0efb8c0-5ab5-4e8f-8721-1f5c64ce767a
+	fromColumn: txn_review.sales_order_id
+	toColumn: txn_sales_order.sales_order_id
+
+relationship 89846ae2-9fdc-452a-a3b8-36dfd03c1ddd
+	fromColumn: txn_review.product_id
+	toColumn: md_product.product_id
+
+relationship 53454105-d9c1-4653-a9ff-01c10774347e
+	isActive: false
+	fromColumn: txn_review.review_date
+	toColumn: dim_date.date
+
+relationship 8032dedc-4a98-40bf-9bc4-f56deb846df6
+	fromColumn: txn_inventory_snapshot.product_id
+	toColumn: md_product.product_id
+
+relationship dbe5b89a-a771-48a2-bb24-399026536939
+	fromColumn: txn_inventory_snapshot.snapshot_date
+	toColumn: dim_date.date
+
+relationship f81b7bc6-9511-4b72-a9df-f152d7e7a979
+	fromColumn: txn_web_traffic_daily.web_traffic_date
+	toColumn: dim_date.date
+
+relationship ed93ad5f-fb49-446d-ae3c-31105bab62a2
+	fromColumn: stg_sales_daily.sales_date
+	toColumn: dim_date.date
+

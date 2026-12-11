@@ -1,0 +1,142 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p4_customers_v3_age_gender",
+  "position": {
+    "x": 792,
+    "y": 222,
+    "z": 1070,
+    "height": 413,
+    "width": 540,
+    "tabOrder": 1070
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_customer"
+                    }
+                  },
+                  "Property": "customer_age_group"
+                }
+              },
+              "queryRef": "md_customer.customer_age_group",
+              "nativeQueryRef": "customer_age_group",
+              "active": true,
+              "displayName": "Nhóm tuổi"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_customer"
+                    }
+                  },
+                  "Property": "customer_gender"
+                }
+              },
+              "queryRef": "md_customer.customer_gender",
+              "nativeQueryRef": "customer_gender",
+              "displayName": "Giới tính"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M30 Active Customers"
+                }
+              },
+              "queryRef": "_measures.M30 Active Customers",
+              "nativeQueryRef": "M30 Active Customers",
+              "displayName": "Khách hoạt động"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "md_customer"
+                  }
+                },
+                "Property": "customer_age_group"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Khách hoạt động theo nhóm tuổi × giới tính'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

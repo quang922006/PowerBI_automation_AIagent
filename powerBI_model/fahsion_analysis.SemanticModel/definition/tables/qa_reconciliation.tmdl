@@ -1,0 +1,71 @@
+table qa_reconciliation
+	lineageTag: 9b0d8020-2341-4534-a60e-65836b0467f4
+
+	column check_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 769872b3-427f-4567-ae9a-2539ff1186fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [check_order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column check_name
+		dataType: string
+		lineageTag: c0eda4a6-66fd-43e9-9bd9-08730bb940e8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [check_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 737194f2-2676-44ba-941c-a51654a9e247
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [model_value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 59ec1531-a922-4247-b3d7-c0cc30e86e0a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [source_value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column difference
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 13746f8a-1d73-4dae-9c45-2c68f7a83707
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [difference]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition qa_reconciliation = calculated
+		mode: import
+		source =
+				VAR _Checks =
+				    UNION(
+				    ROW("check_order", 1, "check_name", "M01 Gross Sales  vs  Σ sales.csv[Revenue]", "model_value", ROUND([M01 Gross Sales], 2) * 1.0, "source_value", ROUND([M84 sales.csv Revenue], 2) * 1.0),
+				    ROW("check_order", 2, "check_name", "M03 Net Sales  vs  Σ payments.csv[payment_value]", "model_value", ROUND([M03 Net Sales], 2) * 1.0, "source_value", ROUND([M83 Payments Total], 2) * 1.0),
+				    ROW("check_order", 3, "check_name", "M05_All COGS (làm tròn theo ngày)  vs  Σ sales.csv[COGS]", "model_value", ROUND([M05_All COGS (All Statuses)], 2) * 1.0, "source_value", ROUND([M85 sales.csv COGS], 2) * 1.0),
+				    ROW("check_order", 4, "check_name", "M03b Eligible Net Sales  vs  Benchmark QA", "model_value", ROUND([M03b Eligible Net Sales], 2) * 1.0, "source_value", ROUND(13721393512.99, 2) * 1.0),
+				    ROW("check_order", 5, "check_name", "M24 Refund Amount  vs  Benchmark QA", "model_value", ROUND([M24 Refund Amount], 2) * 1.0, "source_value", ROUND(510598506.55, 2) * 1.0),
+				    ROW("check_order", 6, "check_name", "M04 Net Revenue  vs  Benchmark QA", "model_value", ROUND([M04 Net Revenue], 2) * 1.0, "source_value", ROUND(13210795006.44, 2) * 1.0),
+				    ROW("check_order", 7, "check_name", "M05 COGS (Eligible)  vs  Benchmark QA", "model_value", ROUND([M05 COGS], 2) * 1.0, "source_value", ROUND(12392176655.41, 2) * 1.0),
+				    ROW("check_order", 8, "check_name", "M06 Gross Profit  vs  Benchmark QA", "model_value", ROUND([M06 Gross Profit], 2) * 1.0, "source_value", ROUND(818618351.03, 2) * 1.0),
+				    ROW("check_order", 9, "check_name", "Số đơn txn_sales_order  vs  orders.csv (646,945)", "model_value", ROUND(COUNTROWS('txn_sales_order'), 2) * 1.0, "source_value", ROUND(646945, 2) * 1.0),
+				    ROW("check_order", 10, "check_name", "Số dòng txn_sales_order_line  vs  order_items.csv (714,669)", "model_value", ROUND(COUNTROWS('txn_sales_order_line'), 2) * 1.0, "source_value", ROUND(714669, 2) * 1.0)
+				    )
+				RETURN
+				    ADDCOLUMNS(_Checks, "difference", ROUND([model_value] - [source_value], 2))
+

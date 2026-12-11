@@ -1,0 +1,50 @@
+table md_geography
+	lineageTag: 876df26a-0857-4245-accf-cf69e2d12e9f
+
+	column geography_zip_id
+		dataType: string
+		isKey
+		lineageTag: 5a2b7e13-4426-4987-9811-8444202f8789
+		summarizeBy: none
+		sourceColumn: geography_zip_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_city
+		dataType: string
+		lineageTag: 023c865e-ed36-40c0-b055-a06aa1d2d914
+		summarizeBy: none
+		sourceColumn: geography_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_region
+		dataType: string
+		lineageTag: ddd3193b-90bb-468a-9690-f0e6e7c38c41
+		summarizeBy: none
+		sourceColumn: geography_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_district
+		dataType: string
+		lineageTag: bf446ba0-d5f6-40bd-9b9c-73c8f73c4967
+		summarizeBy: none
+		sourceColumn: geography_district
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_geography = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "geography.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"zip", "city", "region", "district"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"zip", type text}, {"city", type text}, {"region", type text}, {"district", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"zip", "geography_zip_id"}, {"city", "geography_city"}, {"region", "geography_region"}, {"district", "geography_district"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

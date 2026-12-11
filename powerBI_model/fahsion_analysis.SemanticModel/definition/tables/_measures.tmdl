@@ -1,0 +1,704 @@
+table _measures
+	lineageTag: ee5fcea0-b8c0-4d44-b9c2-61be1da13c35
+
+	measure 'M01 Gross Sales' = SUMX('txn_sales_order_line', 'txn_sales_order_line'[sales_order_quantity] * 'txn_sales_order_line'[unit_price])
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 6dcda4c2-fb22-46e4-a0b8-7c0c1be1ae4f
+
+	measure 'M02 Discount Amount' = SUM('txn_sales_order_line'[discount_line_amount])
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 905c1473-baa6-4aa0-9578-90bfe9068d7f
+
+	measure 'M03 Net Sales' = [M01 Gross Sales] - [M02 Discount Amount]
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 1bd22728-2570-462c-b5c3-629fd7c6997c
+
+	measure 'M03b Eligible Net Sales' = CALCULATE([M03 Net Sales], 'md_order_status'[revenue_eligible_flag] = TRUE())
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 31ddbe15-c181-4369-ae05-8a67b90da5d3
+
+	measure 'M24 Refund Amount' =
+			-- Refunds follow line-level filters (promotion / promo type) through the (order, product) pair;
+			-- otherwise they are filtered through txn_sales_order and md_product relationships.
+			VAR _LineLevelFilter = ISCROSSFILTERED('md_promotion') || ISFILTERED('txn_sales_order_line')
+			RETURN
+			    IF(
+			        _LineLevelFilter,
+			        CALCULATE(
+			            SUM('txn_return'[return_refund_amount]),
+			            TREATAS(
+			                SUMMARIZE('txn_sales_order_line', 'txn_sales_order_line'[sales_order_id], 'txn_sales_order_line'[product_id]),
+			                'txn_return'[sales_order_id], 'txn_return'[product_id]
+			            )
+			        ),
+			        SUM('txn_return'[return_refund_amount])
+			    )
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 76d0a635-8f0d-4c75-a742-544c60ca4da8
+
+	measure 'M04 Net Revenue' =
+			VAR _EligibleNetSales = CALCULATE([M03 Net Sales], 'md_order_status'[revenue_eligible_flag] = TRUE())
+			VAR _EligibleRefunds = CALCULATE([M24 Refund Amount], 'md_order_status'[revenue_eligible_flag] = TRUE())
+			RETURN
+			    _EligibleNetSales - _EligibleRefunds
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: c919a279-9faa-4eec-8453-b60fa8446eb2
+
+	measure 'M05 COGS' =
+			CALCULATE(
+			    SUMX('txn_sales_order_line', 'txn_sales_order_line'[sales_order_quantity] * RELATED('md_product'[product_unit_cost])),
+			    'md_order_status'[revenue_eligible_flag] = TRUE()
+			)
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 2a650083-fb32-4869-afe9-d828d82b59b1
+
+	measure 'M05_All COGS (All Statuses)' =
+			-- sales.csv stores COGS rounded per day -> round each day to 2 decimals (spec v1.1 / C3)
+			SUMX(
+			    VALUES('dim_date'[date]),
+			    ROUND(CALCULATE(SUMX('txn_sales_order_line', 'txn_sales_order_line'[sales_order_quantity] * RELATED('md_product'[product_unit_cost])), ALL('md_order_status')), 2)
+			)
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: a61370b4-ef4e-4c07-82db-008850fb3e37
+
+	measure 'M06 Gross Profit' = [M04 Net Revenue] - [M05 COGS]
+		formatString: #,0.00
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 2143d7db-bcf0-494c-a5fe-1a3bb2ffa85c
+
+	measure 'M07 Gross Margin %' = DIVIDE([M06 Gross Profit], [M04 Net Revenue])
+		formatString: 0.00%
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 4211813b-4801-4817-be4d-a952a424cba3
+
+	measure 'M08 Net Revenue YoY %' =
+			VAR _Cur = [M04 Net Revenue]
+			VAR _Prev = CALCULATE([M04 Net Revenue], SAMEPERIODLASTYEAR('dim_date'[date]))
+			VAR _FirstPrev = EDATE(MIN('dim_date'[date]), -12)
+			RETURN
+			    IF(ISBLANK(_Cur) || ISBLANK(_Prev) || _FirstPrev < DATE(2012, 7, 4), BLANK(), DIVIDE(_Cur - _Prev, _Prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 6b69f18a-5049-4e2a-947c-1c4ac3a37a15
+
+	measure 'M08b Net Revenue MoM %' =
+			VAR _Cur = [M04 Net Revenue]
+			VAR _Prev = CALCULATE([M04 Net Revenue], DATEADD('dim_date'[date], -1, MONTH))
+			VAR _FirstPrev = EDATE(MIN('dim_date'[date]), -1)
+			RETURN
+			    IF(ISBLANK(_Cur) || ISBLANK(_Prev) || _FirstPrev < DATE(2012, 7, 4), BLANK(), DIVIDE(_Cur - _Prev, _Prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 2998e488-f435-4296-bd93-b99a84f83474
+
+	measure 'M07b Gross Margin YoY (pp)' =
+			VAR _Cur = [M07 Gross Margin %]
+			VAR _Prev = CALCULATE([M07 Gross Margin %], SAMEPERIODLASTYEAR('dim_date'[date]))
+			VAR _FirstPrev = EDATE(MIN('dim_date'[date]), -12)
+			RETURN
+			    IF(ISBLANK(_Cur) || ISBLANK(_Prev) || _FirstPrev < DATE(2012, 7, 4), BLANK(), _Cur - _Prev)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 01_Revenue_Profit
+		lineageTag: fce31dde-3031-4311-bfaf-264787208d80
+
+	measure 'M09 Pareto Cumulative Revenue %' =
+			VAR _Bucket = MAX('md_product'[product_pareto_bucket])
+			VAR _Cum =
+			    CALCULATE(
+			        [M04 Net Revenue],
+			        FILTER(ALLSELECTED('md_product'[product_pareto_bucket]), 'md_product'[product_pareto_bucket] <= _Bucket)
+			    )
+			VAR _Total = CALCULATE([M04 Net Revenue], ALLSELECTED('md_product'[product_pareto_bucket]))
+			RETURN
+			    DIVIDE(_Cum, _Total)
+		formatString: 0.0%
+		displayFolder: 01_Revenue_Profit
+		lineageTag: 85072c36-02c2-41f4-9766-735c67e76d4b
+
+	measure 'M10 Total Orders (All Statuses)' = DISTINCTCOUNT('txn_sales_order_line'[sales_order_id])
+		formatString: #,0
+		displayFolder: 02_Orders
+		lineageTag: e67a717f-8516-4a93-acd0-4edb639c54ff
+
+	measure 'M10b Eligible Orders' = CALCULATE([M10 Total Orders (All Statuses)], 'md_order_status'[revenue_eligible_flag] = TRUE())
+		formatString: #,0
+		displayFolder: 02_Orders
+		lineageTag: 78578089-1b22-4a00-99b4-2f5ad14d4748
+
+	measure 'M10c Eligible Orders YoY %' =
+			VAR _Cur = [M10b Eligible Orders]
+			VAR _Prev = CALCULATE([M10b Eligible Orders], SAMEPERIODLASTYEAR('dim_date'[date]))
+			VAR _FirstPrev = EDATE(MIN('dim_date'[date]), -12)
+			RETURN
+			    IF(ISBLANK(_Cur) || ISBLANK(_Prev) || _FirstPrev < DATE(2012, 7, 4), BLANK(), DIVIDE(_Cur - _Prev, _Prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02_Orders
+		lineageTag: db355345-dc4c-4827-b41c-46777d9ed919
+
+	measure 'M11 Total Units Sold' = SUM('txn_sales_order_line'[sales_order_quantity])
+		formatString: #,0
+		displayFolder: 02_Orders
+		lineageTag: ae119768-d623-4a4f-a1c1-ad366408ff45
+
+	measure 'M11b Eligible Units Sold' = CALCULATE([M11 Total Units Sold], 'md_order_status'[revenue_eligible_flag] = TRUE())
+		formatString: #,0
+		displayFolder: 02_Orders
+		lineageTag: 9d761a3f-a224-4e9d-baa4-9e8e789f7b11
+
+	measure 'M12 AOV' = DIVIDE([M04 Net Revenue], [M10b Eligible Orders])
+		formatString: #,0.00
+		displayFolder: 02_Orders
+		lineageTag: 8e60286c-c16d-4de2-8726-96d4a300d8b3
+
+	measure 'M12b Gross AOV' = DIVIDE([M01 Gross Sales], [M10 Total Orders (All Statuses)])
+		formatString: #,0.00
+		displayFolder: 02_Orders
+		lineageTag: 203efabf-afb9-44a1-98bc-0aaa17851773
+
+	measure 'M12c AOV YoY %' =
+			VAR _Cur = [M12 AOV]
+			VAR _Prev = CALCULATE([M12 AOV], SAMEPERIODLASTYEAR('dim_date'[date]))
+			VAR _FirstPrev = EDATE(MIN('dim_date'[date]), -12)
+			RETURN
+			    IF(ISBLANK(_Cur) || ISBLANK(_Prev) || _FirstPrev < DATE(2012, 7, 4), BLANK(), DIVIDE(_Cur - _Prev, _Prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02_Orders
+		lineageTag: 584881dc-9dbf-48ee-9db0-88d88813b4d6
+
+	measure 'M13 UPT' = DIVIDE([M11 Total Units Sold], [M10 Total Orders (All Statuses)])
+		formatString: 0.00
+		displayFolder: 02_Orders
+		lineageTag: b7620a69-6d97-4e8a-8a98-de34192eb3a1
+
+	measure 'M14 Cancellation Rate %' =
+			-- REMOVEFILTERS keeps the rate correct when the global order-status slicer is used (spec v1.1 / C9)
+			VAR _Cancelled = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'), 'md_order_status'[order_status] = "cancelled")
+			VAR _Total = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'))
+			RETURN
+			    DIVIDE(_Cancelled, _Total)
+		formatString: 0.00%
+		displayFolder: 02_Orders
+		lineageTag: 1955b7ed-0d0e-4e87-aafe-e60ad09ca25b
+
+	measure 'M15 Order Return Rate %' =
+			VAR _Returned = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'), 'md_order_status'[order_status] = "returned")
+			VAR _DeliveredAndReturned = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'), 'md_order_status'[order_status] IN {"delivered", "returned"})
+			RETURN
+			    DIVIDE(_Returned, _DeliveredAndReturned)
+		formatString: 0.00%
+		displayFolder: 02_Orders
+		lineageTag: a6f1ede0-d21f-4418-8ac5-4e2f34756b6c
+
+	measure 'M15b Returned Order Share %' =
+			VAR _Returned = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'), 'md_order_status'[order_status] = "returned")
+			VAR _Total = CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status'))
+			RETURN
+			    DIVIDE(_Returned, _Total)
+		formatString: 0.00%
+		displayFolder: 02_Orders
+		lineageTag: e7ddd143-c4a6-4254-9cb5-585adfd6ef7b
+
+	measure 'M16 Order Status Share %' = DIVIDE([M10 Total Orders (All Statuses)], CALCULATE([M10 Total Orders (All Statuses)], REMOVEFILTERS('md_order_status')))
+		formatString: 0.0%
+		displayFolder: 02_Orders
+		lineageTag: e7c5ac25-5af7-4756-88f4-fb18f7cb349e
+
+	measure 'M20 Discount Rate %' = DIVIDE([M02 Discount Amount], [M01 Gross Sales])
+		formatString: 0.00%
+		displayFolder: 03_Promotions_Pricing
+		lineageTag: 8f936911-1089-47da-842c-3e6d33528f86
+
+	measure 'M21 Promo Line Share %' =
+			-- Periods with order lines but no promotion return 0% (not blank) so trend lines do not break
+			VAR _Lines = COUNTROWS('txn_sales_order_line')
+			VAR _PromoLines = CALCULATE(COUNTROWS('txn_sales_order_line'), 'txn_sales_order_line'[promotion_applied_flag] = TRUE())
+			RETURN
+			    IF(_Lines > 0, DIVIDE(COALESCE(_PromoLines, 0), _Lines))
+		formatString: 0.00%
+		displayFolder: 03_Promotions_Pricing
+		lineageTag: 1eead3cd-7a29-45e0-baaf-a175ff797509
+
+	measure 'M22 Price Realization %' =
+			VAR _ActualGross = [M01 Gross Sales]
+			VAR _ListGross = SUMX('txn_sales_order_line', 'txn_sales_order_line'[sales_order_quantity] * RELATED('md_product'[product_unit_price]))
+			RETURN
+			    DIVIDE(_ActualGross, _ListGross)
+		formatString: 0.00%
+		displayFolder: 03_Promotions_Pricing
+		lineageTag: ec114b47-7b1c-45f4-af36-3b785adc4602
+
+	measure 'M23 Promo Net Sales' = CALCULATE([M03 Net Sales], 'txn_sales_order_line'[promotion_applied_flag] = TRUE())
+		formatString: #,0.00
+		displayFolder: 03_Promotions_Pricing
+		lineageTag: 1d020025-5516-4edf-b857-befcba96b6ea
+
+	measure 'M23b Non-Promo Net Sales' = CALCULATE([M03 Net Sales], 'txn_sales_order_line'[promotion_applied_flag] = FALSE())
+		formatString: #,0.00
+		displayFolder: 03_Promotions_Pricing
+		lineageTag: abc058f8-a44e-4a8b-8626-84f233f48b7d
+
+	measure 'M24b Return Count' = COUNTROWS('txn_return')
+		formatString: #,0
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: f7b0d6c1-a216-4adb-9c9e-4021a4aefdd3
+
+	measure 'M24c Return Quantity' = SUM('txn_return'[return_quantity])
+		formatString: #,0
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: c94d3a47-4e57-4757-8706-6f76cedad852
+
+	measure 'M25 Refund Rate %' =
+			VAR _DeliveredNetSales = CALCULATE([M03 Net Sales], 'md_order_status'[order_status] IN {"delivered", "returned"})
+			RETURN
+			    DIVIDE([M24 Refund Amount], _DeliveredNetSales)
+		formatString: 0.00%
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: 12fa331f-c8e8-4acc-9bb7-78abf3259a3f
+
+	measure 'M26 Avg Preparation Time (Days)' =
+			-- CROSSFILTER lets product / promotion filters reach shipments (product -> line -> order -> shipment)
+			CALCULATE(AVERAGE('txn_shipment'[shipment_preparation_days]), CROSSFILTER('txn_sales_order_line'[sales_order_id], 'txn_sales_order'[sales_order_id], Both))
+		formatString: 0.00
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: 3471605e-8c37-44b1-83a7-0f0fc0a1b3ff
+
+	measure 'M27 Avg Transit Time (Days)' = CALCULATE(AVERAGE('txn_shipment'[shipment_transit_days]), CROSSFILTER('txn_sales_order_line'[sales_order_id], 'txn_sales_order'[sales_order_id], Both))
+		formatString: 0.00
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: 2a14fe85-42fb-4e79-a566-201909a32e65
+
+	measure 'M28 On-Time SLA %' =
+			CALCULATE(
+			    VAR _ValidShipments = COUNTROWS('txn_shipment')
+			    VAR _OnTime =
+			        COUNTROWS(FILTER('txn_shipment', 'txn_shipment'[shipment_preparation_days] + 'txn_shipment'[shipment_transit_days] <= 5))
+			    RETURN
+			        DIVIDE(_OnTime, _ValidShipments),
+			    CROSSFILTER('txn_sales_order_line'[sales_order_id], 'txn_sales_order'[sales_order_id], Both)
+			)
+		formatString: 0.00%
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: f828f02b-b85c-481e-8b62-1401c95b6544
+
+	measure 'M30 Active Customers' =
+			-- Customers are counted through the line table so product / promotion filters apply (100% of orders have lines)
+			CALCULATE(COUNTROWS(SUMMARIZE('txn_sales_order_line', 'txn_sales_order'[customer_id])), 'md_order_status'[revenue_eligible_flag] = TRUE())
+		formatString: #,0
+		displayFolder: 05_Customers
+		lineageTag: 3c3ce01e-85d0-4f83-83a5-c7867565e0b9
+
+	measure 'M31 New Customers' =
+			CALCULATE(
+			    COUNTROWS(SUMMARIZE('txn_sales_order_line', 'txn_sales_order'[customer_id])),
+			    'txn_sales_order'[customer_type] = "New",
+			    'md_order_status'[revenue_eligible_flag] = TRUE()
+			)
+		formatString: #,0
+		displayFolder: 05_Customers
+		lineageTag: b4911365-1b1c-4d76-a524-46a9ce10a111
+
+	measure 'M31b Returning Customers' =
+			-- Active customers that are not new in the period: New + Returning = Active (no double counting
+			-- of a customer who places the first order and a repeat order in the same period)
+			VAR _Active = [M30 Active Customers]
+			RETURN
+			    IF(NOT ISBLANK(_Active), _Active - [M31 New Customers])
+		formatString: #,0
+		displayFolder: 05_Customers
+		lineageTag: cf673e8b-1ac1-4e0e-8087-8161e853eec5
+
+	measure 'M32 Repeat Purchase Rate %' =
+			VAR _CustomersWithOrders =
+			    ADDCOLUMNS(
+			        SUMMARIZE('txn_sales_order_line', 'txn_sales_order'[customer_id]),
+			        "@OrderCount", CALCULATE(DISTINCTCOUNT('txn_sales_order_line'[sales_order_id]))
+			    )
+			VAR _RepeatCustomers = COUNTROWS(FILTER(_CustomersWithOrders, [@OrderCount] >= 2))
+			RETURN
+			    DIVIDE(_RepeatCustomers, COUNTROWS(_CustomersWithOrders))
+		formatString: 0.00%
+		displayFolder: 05_Customers
+		lineageTag: 8ab8c382-5cf8-4f03-8b52-dcb1f378c90c
+
+	measure 'M33 Avg Orders per Customer' = DIVIDE([M10 Total Orders (All Statuses)], COUNTROWS(SUMMARIZE('txn_sales_order_line', 'txn_sales_order'[customer_id])))
+		formatString: 0.00
+		displayFolder: 05_Customers
+		lineageTag: e3a00826-98f9-4ecc-a67a-0f48d658e9f2
+
+	measure 'M34 Simple CLV' = DIVIDE([M06 Gross Profit], [M30 Active Customers])
+		formatString: #,0.00
+		displayFolder: 05_Customers
+		lineageTag: a74054de-b171-4032-8beb-e558e8e0fd59
+
+	measure 'M35 Cohort Retention %' =
+			VAR _Active = COUNTROWS(SUMMARIZE('txn_sales_order_line', 'txn_sales_order'[customer_id]))
+			VAR _CohortSize = CALCULATE(COUNTROWS('md_customer'), KEEPFILTERS(NOT ISBLANK('md_customer'[customer_cohort_year])))
+			RETURN
+			    IF(ISBLANK(_Active), BLANK(), DIVIDE(_Active, _CohortSize))
+		formatString: 0.0%
+		displayFolder: 05_Customers
+		lineageTag: 777ecfe4-7c1f-492a-9e6d-ba77babfd8cc
+
+	measure 'M36 Customer Count' = COUNTROWS('md_customer')
+		formatString: #,0
+		displayFolder: 05_Customers
+		lineageTag: 73c513ec-1ff7-4ff9-b807-9b56cdc6ae10
+
+	measure 'M40 Average Rating' = AVERAGE('txn_review'[review_rating])
+		formatString: 0.00
+		displayFolder: 06_Reviews
+		lineageTag: 792c1de0-6f5e-485f-b1c9-f9136af38a5a
+
+	measure 'M41 Low Rating Share %' = DIVIDE(CALCULATE(COUNTROWS('txn_review'), 'txn_review'[review_rating] <= 2), COUNTROWS('txn_review'))
+		formatString: 0.0%
+		displayFolder: 06_Reviews
+		lineageTag: 222bab4e-d606-4bd1-9c23-1e104ea7a6a5
+
+	measure 'M41b Low Rating Share % (>=30 reviews)' = IF([M43 Review Count] >= 30, [M41 Low Rating Share %])
+		formatString: 0.0%
+		displayFolder: 06_Reviews
+		lineageTag: 38a4a58d-7769-4293-bc9e-1c7898c49a5a
+
+	measure 'M42 Review Coverage Rate %' = DIVIDE(DISTINCTCOUNT('txn_review'[sales_order_id]), [M10b Eligible Orders])
+		formatString: 0.0%
+		displayFolder: 06_Reviews
+		lineageTag: eacf5027-4650-4fa9-b540-a9e534bf76c8
+
+	measure 'M43 Review Count' = COUNTROWS('txn_review')
+		formatString: #,0
+		displayFolder: 06_Reviews
+		lineageTag: 7d3590e7-876e-4013-b5c3-b6c616a6297a
+
+	measure 'M50 Stockout Rate %' = DIVIDE(CALCULATE(COUNTROWS('txn_inventory_snapshot'), 'txn_inventory_snapshot'[inventory_stockout_flag] = TRUE()), COUNTROWS('txn_inventory_snapshot'))
+		formatString: 0.0%
+		displayFolder: 07_Inventory
+		lineageTag: ec8ff43c-8193-4eab-bf1e-c993949db20c
+
+	measure 'M51 Total Stockout Days' = SUM('txn_inventory_snapshot'[inventory_stockout_days])
+		formatString: #,0
+		displayFolder: 07_Inventory
+		lineageTag: 4b90488b-d5c8-4dbf-b407-d6300e6540ea
+
+	measure 'M52 Avg Sell-Through Rate' = AVERAGE('txn_inventory_snapshot'[inventory_sell_through_rate])
+		formatString: 0.0%
+		displayFolder: 07_Inventory
+		lineageTag: 0efd6833-c1c3-4ec7-880d-8e632350b985
+
+	measure 'M53 Median Cover Days' = MEDIAN('txn_inventory_snapshot'[inventory_cover_days])
+		formatString: #,0
+		displayFolder: 07_Inventory
+		lineageTag: 98bf13ed-0c0a-482a-a596-7c65446a9006
+
+	measure 'M54 Avg Fill Rate' = AVERAGE('txn_inventory_snapshot'[inventory_fill_rate])
+		formatString: 0.0%
+		displayFolder: 07_Inventory
+		lineageTag: ad0c74c6-3e8b-4ac8-863f-1c6287509679
+
+	measure 'M55 Ending Stock On Hand' =
+			-- Semi-additive: stock of the last snapshot inside the current filter context
+			VAR _LastSnapshot = CALCULATE(MAX('txn_inventory_snapshot'[snapshot_date]))
+			RETURN
+			    CALCULATE(SUM('txn_inventory_snapshot'[inventory_stock_on_hand]), 'dim_date'[date] = _LastSnapshot)
+		formatString: #,0
+		displayFolder: 07_Inventory
+		lineageTag: b0fcee9b-789c-4180-a03d-1b078d18381b
+
+	measure 'M60 Total Sessions' = SUM('txn_web_traffic_daily'[web_sessions])
+		formatString: #,0
+		displayFolder: 08_Web_Forecast
+		lineageTag: 8fb66c08-f42c-4acf-be62-2cd701bf1f38
+
+	measure 'M60b Unique Visitors' = SUM('txn_web_traffic_daily'[web_unique_visitors])
+		formatString: #,0
+		displayFolder: 08_Web_Forecast
+		lineageTag: 8b09890c-a417-4270-9c56-942c85983af7
+
+	measure 'M60c Page Views' = SUM('txn_web_traffic_daily'[web_page_views])
+		formatString: #,0
+		displayFolder: 08_Web_Forecast
+		lineageTag: 94afa7bc-b10c-41fa-9ffe-5f2a486f1c31
+
+	measure 'M61 Web Conversion Rate %' =
+			-- Web traffic starts 2013-01-01 (Q20): orders before that date are excluded from the numerator
+			VAR _Sessions = [M60 Total Sessions]
+			VAR _Orders = CALCULATE([M10 Total Orders (All Statuses)], KEEPFILTERS('dim_date'[date] >= DATE(2013, 1, 1)))
+			RETURN
+			    IF(ISBLANK(_Sessions) || _Sessions = 0, BLANK(), DIVIDE(_Orders, _Sessions))
+		formatString: 0.00%
+		displayFolder: 08_Web_Forecast
+		lineageTag: 33fb64e2-2ef1-41c0-ab3e-cae78f581ff6
+
+	measure 'M62 Orders by Channel' = [M10 Total Orders (All Statuses)]
+		formatString: #,0
+		displayFolder: 08_Web_Forecast
+		lineageTag: c9ebbb35-d617-484f-a5c3-0780bf4efddb
+
+	measure 'M70 Actual vs Forecast Revenue' =
+			-- Actual part from sales.csv (2012-2022). Forecast part PENDING until the 548-day template file is provided (spec C2).
+			SUM('stg_sales_daily'[Revenue])
+		formatString: #,0.00
+		displayFolder: 08_Web_Forecast
+		lineageTag: 82807a47-650e-41ef-9dc3-f51397ddb907
+
+	measure 'M70b Actual vs Forecast COGS' =
+			-- Actual part from sales.csv (2012-2022). Forecast part PENDING (spec C2).
+			SUM('stg_sales_daily'[COGS])
+		formatString: #,0.00
+		displayFolder: 08_Web_Forecast
+		lineageTag: 76bd0390-386e-459a-98d1-bad472071ddd
+
+	measure 'M80 Eligible Orders Missing Shipment' = CALCULATE(COUNTROWS('txn_sales_order'), 'txn_sales_order'[shipment_missing_flag] = TRUE())
+		formatString: #,0
+		displayFolder: 09_QA_Governance
+		lineageTag: 948a32a9-c6e2-47e7-b0ce-9beb418ee081
+
+	measure 'M81 Duplicate Order-SKU Lines' =
+			COUNTROWS('txn_sales_order_line')
+			    - COUNTROWS(SUMMARIZE('txn_sales_order_line', 'txn_sales_order_line'[sales_order_id], 'txn_sales_order_line'[product_id]))
+		formatString: #,0
+		displayFolder: 09_QA_Governance
+		lineageTag: 4bc2f8a3-ced4-43f2-a919-6028ea4d68c9
+
+	measure 'M82 Days COGS > Revenue' = COUNTROWS(FILTER('stg_sales_daily', 'stg_sales_daily'[COGS] > 'stg_sales_daily'[Revenue]))
+		formatString: #,0
+		displayFolder: 09_QA_Governance
+		lineageTag: f89e3657-8cb8-494e-b134-8c6ef15b820d
+
+	measure 'M83 Payments Total' = SUM('txn_payment'[payment_value])
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: be3baf27-cae6-4c96-bfed-e6afb2cb4e1d
+
+	measure 'M84 sales.csv Revenue' = SUM('stg_sales_daily'[Revenue])
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: 29cda158-840e-4a38-986e-790c01a3d396
+
+	measure 'M85 sales.csv COGS' = SUM('stg_sales_daily'[COGS])
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: 8a8c47d6-584a-4d8b-a214-46c1a7eebe08
+
+	measure 'M86 Diff Gross Sales vs sales.csv' =
+			-- Reconciliation follows only the date slicers: sales.csv / payments cannot be split by product, region, channel or status
+			VAR _d =
+			    ROUND(
+			        CALCULATE(
+			            [M01 Gross Sales] - [M84 sales.csv Revenue],
+			            REMOVEFILTERS('md_product'), REMOVEFILTERS('md_promotion'), REMOVEFILTERS('md_geography'), REMOVEFILTERS('md_channel'),
+			            REMOVEFILTERS('md_order_status'), REMOVEFILTERS('md_customer'), REMOVEFILTERS('md_payment_method')
+			        ),
+			        2
+			    )
+			RETURN
+			    IF(_d = 0, 0, _d)
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: aff10f30-a358-4efc-b3e5-bd8f6e5c1d4a
+
+	measure 'M87 Diff Net Sales vs Payments' =
+			VAR _d =
+			    ROUND(
+			        CALCULATE(
+			            [M03 Net Sales] - [M83 Payments Total],
+			            REMOVEFILTERS('md_product'), REMOVEFILTERS('md_promotion'), REMOVEFILTERS('md_geography'), REMOVEFILTERS('md_channel'),
+			            REMOVEFILTERS('md_order_status'), REMOVEFILTERS('md_customer'), REMOVEFILTERS('md_payment_method')
+			        ),
+			        2
+			    )
+			RETURN
+			    IF(_d = 0, 0, _d)
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: b290e3eb-9d35-4957-b2e7-65bdfdc594e5
+
+	measure 'M88 Diff COGS vs sales.csv' =
+			VAR _d =
+			    ROUND(
+			        CALCULATE(
+			            [M05_All COGS (All Statuses)] - [M85 sales.csv COGS],
+			            REMOVEFILTERS('md_product'), REMOVEFILTERS('md_promotion'), REMOVEFILTERS('md_geography'), REMOVEFILTERS('md_channel'),
+			            REMOVEFILTERS('md_order_status'), REMOVEFILTERS('md_customer'), REMOVEFILTERS('md_payment_method')
+			        ),
+			        2
+			    )
+			RETURN
+			    IF(_d = 0, 0, _d)
+		formatString: #,0.00
+		displayFolder: 09_QA_Governance
+		lineageTag: ec1bce0d-0347-4671-a8ab-132bbb8b56d4
+
+	measure 'H01 Top 10 City Net Revenue' =
+			VAR _Rev = [M04 Net Revenue]
+			VAR _Rank = RANKX(ALLSELECTED('md_geography'[geography_city]), [M04 Net Revenue], , DESC)
+			RETURN
+			    IF(NOT ISBLANK(_Rev) && _Rank <= 10, _Rev)
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 5e4f062e-05b7-4b7f-b81c-2888fbe591ba
+
+	measure 'H02 Promotion Net Sales (excl. no-promo)' =
+			-- Scatter of 50 promotions: hide the blank member (= lines without promotion)
+			IF(NOT ISBLANK(SELECTEDVALUE('md_promotion'[promotion_id])), [M03 Net Sales])
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: e157f228-1196-4f8a-9fcf-5a4821681604
+
+	measure 'H03 Promotion Gross Margin % (excl. no-promo)' = IF(NOT ISBLANK(SELECTEDVALUE('md_promotion'[promotion_id])), [M07 Gross Margin %])
+		formatString: 0.0%
+		displayFolder: 10_Helpers_Labels
+		lineageTag: a4ebae5c-74b4-4414-905a-f1d1923c54a1
+
+	measure 'T10 SKU Net Revenue' =
+			-- Top 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_desc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M04 Net Revenue])
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: e686750b-89ec-440e-aed0-15c76e684b78
+
+	measure 'T10 SKU Gross Profit' =
+			-- Top 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_desc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M06 Gross Profit])
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 21a73c4b-ad81-4bad-9e7a-106c0ad881f2
+
+	measure 'T10 SKU Gross Margin %' =
+			-- Top 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_desc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M07 Gross Margin %])
+		formatString: 0.0%
+		displayFolder: 10_Helpers_Labels
+		lineageTag: db5f9f79-24b5-42df-bfbb-9c07a7e15794
+
+	measure 'T10 SKU  Eligible Units Sold' =
+			-- Top 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_desc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M11b Eligible Units Sold])
+		formatString: #,0
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 7da5e675-bb98-4d13-a3cd-24ec0771ca87
+
+	measure 'B10 SKU Net Revenue' =
+			-- Bottom 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_asc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M04 Net Revenue])
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 0a1d2f2d-aaf9-4837-83cc-ed9e71fae792
+
+	measure 'B10 SKU Gross Profit' =
+			-- Bottom 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_asc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M06 Gross Profit])
+		formatString: #,0.00
+		displayFolder: 10_Helpers_Labels
+		lineageTag: dfc34563-d939-4e5f-8b42-96767aa719b9
+
+	measure 'B10 SKU Gross Margin %' =
+			-- Bottom 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_asc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M07 Gross Margin %])
+		formatString: 0.0%
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 5eb76dd4-9b50-4677-b662-14bef0b79ce0
+
+	measure 'B10 SKU  Eligible Units Sold' =
+			-- Bottom 10 SKU by lifetime gross profit (static rank column in md_product)
+			VAR _Rank = SELECTEDVALUE('md_product'[product_gp_rank_asc])
+			RETURN
+			    IF(NOT ISBLANK(_Rank) && _Rank <= 10, [M11b Eligible Units Sold])
+		formatString: #,0
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 33371431-c65e-4398-aa76-6d26f9588a9e
+
+	measure 'L04 Net Revenue YoY Label' =
+			VAR _v = [M08 Net Revenue YoY %]
+			RETURN
+			    IF(ISBLANK(_v), "YoY: chọn 1 năm (2014–2022)", IF(_v >= 0, "▲ ", "▼ ") & FORMAT(ABS(_v), "0.0%") & " so với cùng kỳ")
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 6ef71d56-543f-453f-bfd8-6f012b8c3bfd
+
+	measure 'L07 Gross Margin YoY Label' =
+			VAR _v = [M07b Gross Margin YoY (pp)]
+			RETURN
+			    IF(ISBLANK(_v), "YoY: chọn 1 năm (2014–2022)", IF(_v >= 0, "▲ ", "▼ ") & FORMAT(ABS(_v) * 100, "0.00") & " điểm %" & " so với cùng kỳ")
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 472d6ca2-8fd8-4cb7-af1a-212e8e29e0e7
+
+	measure 'L10b Eligible Orders YoY Label' =
+			VAR _v = [M10c Eligible Orders YoY %]
+			RETURN
+			    IF(ISBLANK(_v), "YoY: chọn 1 năm (2014–2022)", IF(_v >= 0, "▲ ", "▼ ") & FORMAT(ABS(_v), "0.0%") & " so với cùng kỳ")
+		displayFolder: 10_Helpers_Labels
+		lineageTag: 7870a70f-6815-41ed-8007-ca893427bcf9
+
+	measure 'L12 AOV YoY Label' =
+			VAR _v = [M12c AOV YoY %]
+			RETURN
+			    IF(ISBLANK(_v), "YoY: chọn 1 năm (2014–2022)", IF(_v >= 0, "▲ ", "▼ ") & FORMAT(ABS(_v), "0.0%") & " so với cùng kỳ")
+		displayFolder: 10_Helpers_Labels
+		lineageTag: a6327e8c-5781-4e64-9287-3c69af7e5fc3
+
+	measure 'M25b Unit Return Rate %' =
+			-- Item-level return rate: returned units / units in delivered + returned orders.
+			-- Returns are attributed to the actual returned product (txn_return -> md_product), so it is valid by Category x Size.
+			VAR _ReturnedUnits = CALCULATE([M24c Return Quantity], REMOVEFILTERS('md_order_status'))
+			VAR _DeliveredUnits = CALCULATE([M11 Total Units Sold], REMOVEFILTERS('md_order_status'), 'md_order_status'[order_status] IN {"delivered", "returned"})
+			RETURN
+			    DIVIDE(_ReturnedUnits, _DeliveredUnits)
+		formatString: 0.00%
+		displayFolder: 04_Fulfillment_Returns
+		lineageTag: 32f87485-7d99-4f7c-8226-2e4cbf2baf2a
+
+	measure 'M43b Review Count (>=30 reviews)' =
+			VAR _n = [M43 Review Count]
+			RETURN
+			    IF(_n >= 30, _n)
+		formatString: #,0
+		displayFolder: 06_Reviews
+		lineageTag: ca9a05f8-253e-449a-b04f-98c7069beacf
+
+	measure 'M40b Average Rating (>=30 reviews)' = IF([M43 Review Count] >= 30, [M40 Average Rating])
+		formatString: 0.00
+		displayFolder: 06_Reviews
+		lineageTag: b3fd07c9-4670-44b7-bd30-d123729ece78
+
+	measure 'M10d Orders (Web Period from 2013)' =
+			-- Orders limited to the web-traffic period (2013-01-01 onward, Q20) for Sessions vs Orders charts
+			CALCULATE([M10 Total Orders (All Statuses)], KEEPFILTERS('dim_date'[date] >= DATE(2013, 1, 1)))
+		formatString: #,0
+		displayFolder: 08_Web_Forecast
+		lineageTag: 590ebece-fd59-48ab-80db-7a20a526c14a
+
+	column _placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 8b53e092-e723-4392-a536-4438c602202b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [_placeholder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = calculated
+		mode: import
+		source = ROW("_placeholder", 0)
+

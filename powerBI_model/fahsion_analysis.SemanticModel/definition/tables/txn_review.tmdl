@@ -1,0 +1,75 @@
+table txn_review
+	lineageTag: 80905207-ee16-49c3-a357-bc290a9d8be8
+
+	column review_id
+		dataType: string
+		isKey
+		lineageTag: f252023c-29e7-46f1-8134-2404fb490833
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_order_id
+		dataType: int64
+		lineageTag: b22d081e-03f0-4b23-a55a-fc247316057e
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		lineageTag: 15485dbb-7ce5-465d-955c-928abc23c76c
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		lineageTag: 885ef590-47b8-43a2-a928-6af9860af015
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 55262d8e-62a8-4260-8c96-9417ecc3b571
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_rating
+		dataType: int64
+		lineageTag: 67b7c882-4a9e-4872-9efe-5dc27dadfc4f
+		summarizeBy: average
+		sourceColumn: review_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_title
+		dataType: string
+		lineageTag: c8aedd1b-3b58-4aee-a414-8a93f8ae2356
+		summarizeBy: none
+		sourceColumn: review_title
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_review = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "reviews.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"review_id", "order_id", "product_id", "customer_id", "review_date", "rating", "review_title"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"review_id", type text}, {"order_id", Int64.Type}, {"product_id", Int64.Type}, {"customer_id", Int64.Type}, {"review_date", type date}, {"rating", Int64.Type}, {"review_title", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"order_id", "sales_order_id"}, {"rating", "review_rating"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

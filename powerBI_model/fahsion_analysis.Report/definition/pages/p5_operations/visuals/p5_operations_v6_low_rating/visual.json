@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p5_operations_v6_low_rating",
+  "position": {
+    "x": 792,
+    "y": 651,
+    "z": 1110,
+    "height": 413,
+    "width": 1112,
+    "tabOrder": 1110
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_sku_label"
+                }
+              },
+              "queryRef": "md_product.product_sku_label",
+              "nativeQueryRef": "product_sku_label",
+              "displayName": "SKU"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_product"
+                    }
+                  },
+                  "Property": "product_category"
+                }
+              },
+              "queryRef": "md_product.product_category",
+              "nativeQueryRef": "product_category",
+              "displayName": "Danh mục"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M43b Review Count (>=30 reviews)"
+                }
+              },
+              "queryRef": "_measures.M43b Review Count (>=30 reviews)",
+              "nativeQueryRef": "M43b Review Count (>=30 reviews)",
+              "displayName": "Số review"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M40b Average Rating (>=30 reviews)"
+                }
+              },
+              "queryRef": "_measures.M40b Average Rating (>=30 reviews)",
+              "nativeQueryRef": "M40b Average Rating (>=30 reviews)",
+              "displayName": "Rating TB"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M41b Low Rating Share % (>=30 reviews)"
+                }
+              },
+              "queryRef": "_measures.M41b Low Rating Share % (>=30 reviews)",
+              "nativeQueryRef": "M41b Low Rating Share % (>=30 reviews)",
+              "displayName": "% rating <=2"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_measures"
+                  }
+                },
+                "Property": "M41b Low Rating Share % (>=30 reviews)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'SKU có tỷ lệ đánh giá thấp cao nhất (chỉ SKU >= 30 review)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c15ec5b67032139eb7c4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "md_product"
+              }
+            },
+            "Property": "product_sku_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "06405e7c90ec2607b461",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "md_product"
+              }
+            },
+            "Property": "product_category"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "de05b56ea7ab958011a5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M43b Review Count (>=30 reviews)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d59c50104aeb326629e0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M40b Average Rating (>=30 reviews)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a84094a38cd6260c1bb9",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M41b Low Rating Share % (>=30 reviews)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

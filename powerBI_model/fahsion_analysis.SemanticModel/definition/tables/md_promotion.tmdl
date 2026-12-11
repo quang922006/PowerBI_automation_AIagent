@@ -1,0 +1,104 @@
+table md_promotion
+	lineageTag: 34cce331-12e0-4fbd-bb4b-b4f3057542e6
+
+	column promotion_id
+		dataType: string
+		isKey
+		lineageTag: 1a2aeeb3-a305-454f-97f0-06cf5996be5f
+		summarizeBy: none
+		sourceColumn: promotion_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_name
+		dataType: string
+		lineageTag: d56a5357-4121-4c62-b43d-a0542fde0260
+		summarizeBy: none
+		sourceColumn: promotion_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_type
+		dataType: string
+		lineageTag: 74184c38-bf0c-49ca-b93c-4280b10df96a
+		summarizeBy: none
+		sourceColumn: promotion_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_discount_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: afd0bf24-433c-4241-a1fb-d81050054bb6
+		summarizeBy: none
+		sourceColumn: promotion_discount_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bb5d1997-14a1-4f67-ac0e-0ffeef76201d
+		summarizeBy: none
+		sourceColumn: promotion_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3dc003e8-1246-42c0-9135-7d4acf36cbff
+		summarizeBy: none
+		sourceColumn: promotion_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_applicable_category
+		dataType: string
+		lineageTag: 088bcddf-fc90-4b97-b6a2-140c9e1845e8
+		summarizeBy: none
+		sourceColumn: promotion_applicable_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_channel
+		dataType: string
+		lineageTag: 729973d2-1b18-4bd1-ac17-cdf8c3f91b92
+		summarizeBy: none
+		sourceColumn: promotion_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_stackable_flag
+		dataType: boolean
+		lineageTag: 77fd0e67-5cdd-4139-bdda-755dbbddbb96
+		summarizeBy: none
+		sourceColumn: promotion_stackable_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column promotion_min_order_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4dd569ef-a687-4e54-94ad-711f17efd398
+		summarizeBy: none
+		sourceColumn: promotion_min_order_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition md_promotion = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "promotions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"promo_id", "promo_name", "promo_type", "discount_value", "start_date", "end_date", "applicable_category", "promo_channel", "stackable_flag", "min_order_value"}),
+				    BlankToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"applicable_category"}),
+				    Typed = Table.TransformColumnTypes(BlankToNull, {{"promo_id", type text}, {"promo_name", type text}, {"promo_type", type text}, {"discount_value", type number}, {"start_date", type date}, {"end_date", type date}, {"applicable_category", type text}, {"promo_channel", type text}, {"stackable_flag", Int64.Type}, {"min_order_value", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"promo_id", "promotion_id"}, {"promo_name", "promotion_name"}, {"promo_type", "promotion_type"}, {"discount_value", "promotion_discount_value"}, {"start_date", "promotion_start_date"}, {"end_date", "promotion_end_date"}, {"applicable_category", "promotion_applicable_category"}, {"promo_channel", "promotion_channel"}, {"stackable_flag", "promotion_stackable_flag"}, {"min_order_value", "promotion_min_order_value"}}),
+				    Flags = Table.TransformColumns(Renamed, {{"promotion_stackable_flag", each _ = 1, type logical}})
+				in
+				    Flags
+
+	annotation PBI_ResultType = Table
+

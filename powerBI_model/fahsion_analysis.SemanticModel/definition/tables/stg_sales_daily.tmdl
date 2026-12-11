@@ -1,0 +1,45 @@
+table stg_sales_daily
+	isHidden
+	lineageTag: d32b2da1-f59d-462c-bb23-2d621923b241
+
+	column sales_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 62be1294-3699-40e0-baec-8315d641c26b
+		summarizeBy: none
+		sourceColumn: sales_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3aaf87c0-b0a5-445a-9ad4-c5042d562a9b
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column COGS
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d3fb06ce-64d3-461f-8c96-b4a4376f72a8
+		summarizeBy: sum
+		sourceColumn: COGS
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_sales_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "sales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"Date", "Revenue", "COGS"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Date", type date}, {"Revenue", type number}, {"COGS", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"Date", "sales_date"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

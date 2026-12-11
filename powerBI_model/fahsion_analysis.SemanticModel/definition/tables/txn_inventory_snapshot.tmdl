@@ -1,0 +1,118 @@
+table txn_inventory_snapshot
+	lineageTag: d3bdc48e-4fdf-461b-b6b0-8f6bdfaab63a
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b019da30-d9c1-445e-bbf9-d38315dd43a3
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		lineageTag: 869f2204-a2db-45ca-bb30-bfc9d82f7557
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_stock_on_hand
+		dataType: int64
+		lineageTag: 89890ac5-fbf2-4ef5-aeee-c6218a4788c0
+		summarizeBy: sum
+		sourceColumn: inventory_stock_on_hand
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_units_received
+		dataType: int64
+		lineageTag: e6479ded-1211-49d0-80f5-c26a299ff532
+		summarizeBy: sum
+		sourceColumn: inventory_units_received
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_units_sold
+		dataType: int64
+		lineageTag: 068df868-c673-4b6c-b6e8-6cadabfa055b
+		summarizeBy: sum
+		sourceColumn: inventory_units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_stockout_days
+		dataType: int64
+		lineageTag: 6b080463-bb3a-47a5-8680-26647ef91e37
+		summarizeBy: sum
+		sourceColumn: inventory_stockout_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_cover_days
+		dataType: double
+		lineageTag: c865c411-7936-44d5-8a2a-05fff227bab8
+		summarizeBy: sum
+		sourceColumn: inventory_cover_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_fill_rate
+		dataType: double
+		lineageTag: 10491936-3ec0-4adf-bd96-8d2bdc100d8c
+		summarizeBy: sum
+		sourceColumn: inventory_fill_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_stockout_flag
+		dataType: boolean
+		isHidden
+		lineageTag: efc959e5-1e75-4ef4-8745-3a450493ae8b
+		summarizeBy: none
+		sourceColumn: inventory_stockout_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_overstock_flag
+		dataType: boolean
+		isHidden
+		lineageTag: e4a583db-a18f-443b-ba48-ef0f74e54441
+		summarizeBy: none
+		sourceColumn: inventory_overstock_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_reorder_flag
+		dataType: boolean
+		isHidden
+		lineageTag: 1b54a3b7-0b46-470b-85e0-3c245301cc19
+		summarizeBy: none
+		sourceColumn: inventory_reorder_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_sell_through_rate
+		dataType: double
+		lineageTag: 92f3bab8-c199-47d8-b1cf-0d8e2495f1ba
+		summarizeBy: sum
+		sourceColumn: inventory_sell_through_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition txn_inventory_snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(prm_data_directory & "inventory.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"snapshot_date", "product_id", "stock_on_hand", "units_received", "units_sold", "stockout_days", "days_of_supply", "fill_rate", "stockout_flag", "overstock_flag", "reorder_flag", "sell_through_rate"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"snapshot_date", type date}, {"product_id", Int64.Type}, {"stock_on_hand", Int64.Type}, {"units_received", Int64.Type}, {"units_sold", Int64.Type}, {"stockout_days", Int64.Type}, {"days_of_supply", type number}, {"fill_rate", type number}, {"stockout_flag", Int64.Type}, {"overstock_flag", Int64.Type}, {"reorder_flag", Int64.Type}, {"sell_through_rate", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"stock_on_hand", "inventory_stock_on_hand"}, {"units_received", "inventory_units_received"}, {"units_sold", "inventory_units_sold"}, {"stockout_days", "inventory_stockout_days"}, {"days_of_supply", "inventory_cover_days"}, {"fill_rate", "inventory_fill_rate"}, {"stockout_flag", "inventory_stockout_flag"}, {"overstock_flag", "inventory_overstock_flag"}, {"reorder_flag", "inventory_reorder_flag"}, {"sell_through_rate", "inventory_sell_through_rate"}}),
+				    Flags = Table.TransformColumns(Renamed, {{"inventory_stockout_flag", each _ = 1, type logical}, {"inventory_overstock_flag", each _ = 1, type logical}, {"inventory_reorder_flag", each _ = 1, type logical}})
+				in
+				    Flags
+
+	annotation PBI_ResultType = Table
+

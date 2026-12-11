@@ -1,0 +1,284 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "p3_promotions_v5_type_channel",
+  "position": {
+    "x": 932,
+    "y": 651,
+    "z": 1090,
+    "height": 413,
+    "width": 972,
+    "tabOrder": 1090
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_promotion"
+                    }
+                  },
+                  "Property": "promotion_type"
+                }
+              },
+              "queryRef": "md_promotion.promotion_type",
+              "nativeQueryRef": "promotion_type",
+              "active": true,
+              "displayName": "Loại KM"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "md_promotion"
+                    }
+                  },
+                  "Property": "promotion_channel"
+                }
+              },
+              "queryRef": "md_promotion.promotion_channel",
+              "nativeQueryRef": "promotion_channel",
+              "active": false,
+              "displayName": "Kênh KM"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M03 Net Sales"
+                }
+              },
+              "queryRef": "_measures.M03 Net Sales",
+              "nativeQueryRef": "M03 Net Sales",
+              "displayName": "Net Sales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M02 Discount Amount"
+                }
+              },
+              "queryRef": "_measures.M02 Discount Amount",
+              "nativeQueryRef": "M02 Discount Amount",
+              "displayName": "Chiết khấu"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M20 Discount Rate %"
+                }
+              },
+              "queryRef": "_measures.M20 Discount Rate %",
+              "nativeQueryRef": "M20 Discount Rate %",
+              "displayName": "Discount %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M10 Total Orders (All Statuses)"
+                }
+              },
+              "queryRef": "_measures.M10 Total Orders (All Statuses)",
+              "nativeQueryRef": "M10 Total Orders (All Statuses)",
+              "displayName": "Số đơn"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "M07 Gross Margin %"
+                }
+              },
+              "queryRef": "_measures.M07 Gross Margin %",
+              "nativeQueryRef": "M07 Gross Margin %",
+              "displayName": "GM %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hiệu suất theo loại KM (percentage / fixed) và kênh KM'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1069b265138c465324d0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "md_promotion"
+              }
+            },
+            "Property": "promotion_type"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "63a27f912e20d4165035",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "md_promotion"
+              }
+            },
+            "Property": "promotion_channel"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a64eb475e317641d705c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M03 Net Sales"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "32e81e11bc04cc19b0d5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M02 Discount Amount"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "eb50af380c208b937490",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M20 Discount Rate %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1a4c595948610501b8b7",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M10 Total Orders (All Statuses)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "082ba355d00ea459d602",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_measures"
+              }
+            },
+            "Property": "M07 Gross Margin %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
